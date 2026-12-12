@@ -79,8 +79,7 @@ public sealed class TeamsPage : PageBase
             return;
         var teamMode = mode == T.Get(L.ModeWorkflow) ? TeamMode.Workflow : TeamMode.Simple;
 
-        var colors = new[] { "#2E7D5B", "#4A90E2", "#B3261E", "#8D6E00", "#6A1B9A", "#00838F" };
-        var color = await Choose(T.Get(L.TeamColor), T.Get(L.Cancel), null, colors);
+        var color = await PickColorAsync();
         if (color == null)
             return;
 
@@ -88,6 +87,67 @@ public sealed class TeamsPage : PageBase
             return;
         await Alert(T.Get(L.TeamCreated) + ": " + name);
         Rebuild();
+    }
+
+    /// <summary>Shows the colours as swatches, not as hexadecimal codes.</summary>
+    private async Task<string> PickColorAsync()
+    {
+        var colors = new[] { "#2E7D5B", "#4A90E2", "#B3261E", "#8D6E00", "#6A1B9A", "#00838F" };
+        var completion = new TaskCompletionSource<string>();
+
+        var grid = new Grid { ColumnSpacing = 16, RowSpacing = 16, HorizontalOptions = LayoutOptions.Center };
+        for (var i = 0; i < 3; i++)
+            grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
+        for (var i = 0; i < 2; i++)
+            grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+
+        for (var i = 0; i < colors.Length; i++)
+        {
+            var hex = colors[i];
+            var swatch = new Border
+            {
+                BackgroundColor = Ui.ParseColor(hex),
+                WidthRequest = 72,
+                HeightRequest = 72,
+                Stroke = Colors.White,
+                StrokeThickness = 3,
+                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 36 }
+            };
+            var tap = new TapGestureRecognizer();
+            tap.Tapped += async (_, _) =>
+            {
+                completion.TrySetResult(hex);
+                await Navigation.PopModalAsync();
+            };
+            swatch.GestureRecognizers.Add(tap);
+            grid.Add(swatch, i % 3, i / 3);
+        }
+
+        var page = new ContentPage
+        {
+            BackgroundColor = Ui.Background,
+            Title = T.Get(L.TeamColor),
+            Content = new VerticalStackLayout
+            {
+                Spacing = 24,
+                Padding = 24,
+                VerticalOptions = LayoutOptions.Center,
+                Children =
+                {
+                    Ui.Label(T.Get(L.TeamColor), 20, true),
+                    grid,
+                    Ui.Button(T.Get(L.Cancel), async () =>
+                    {
+                        completion.TrySetResult(null);
+                        await Navigation.PopModalAsync();
+                    }, false)
+                }
+            }
+        };
+        page.Disappearing += (_, _) => completion.TrySetResult(null);
+
+        await Navigation.PushModalAsync(page);
+        return await completion.Task;
     }
 
     private async Task JoinTeamAsync()
