@@ -1,4 +1,4 @@
-namespace TeamToDo.Core.Domain;
+﻿namespace TeamToDo.Core.Domain;
 
 /// <summary>
 /// Explicit state machine of the task (specification §6.1 and §6.2).
@@ -17,7 +17,7 @@ public static class TaskStateMachine
             [(TaskState.Created, TaskEvent.AssignDirect)] = TaskState.Accepted,
 
             // Acceptance
-            [(TaskState.PendingAcceptance, TaskEvent.AllAssigneesAccepted)] = TaskState.Accepted,
+            [(TaskState.PendingAcceptance, TaskEvent.FirstAssigneeAccepted)] = TaskState.Accepted,
             [(TaskState.PendingAcceptance, TaskEvent.AssigneeRejected)] = TaskState.Rejected,
 
             // Work in progress

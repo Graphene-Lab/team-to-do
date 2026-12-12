@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using TeamToDo.Core.Domain;
 using TeamToDo.Core.Localization;
 using TeamToDo.Core.Protocol;
@@ -154,7 +154,7 @@ internal static class Program
     {
         Assert(TaskStateMachine.Next(TaskState.Created, TaskEvent.SendToInbox) == TaskState.PendingAcceptance, "send");
         Assert(TaskStateMachine.Next(TaskState.Created, TaskEvent.AssignDirect) == TaskState.Accepted, "assign");
-        Assert(TaskStateMachine.Next(TaskState.PendingAcceptance, TaskEvent.AllAssigneesAccepted) == TaskState.Accepted, "accept");
+        Assert(TaskStateMachine.Next(TaskState.PendingAcceptance, TaskEvent.FirstAssigneeAccepted) == TaskState.Accepted, "accept");
         Assert(TaskStateMachine.Next(TaskState.Accepted, TaskEvent.StartWork) == TaskState.InProgress, "start");
         Assert(TaskStateMachine.Next(TaskState.InProgress, TaskEvent.Complete) == TaskState.CompletedByAssignees, "complete");
         Assert(TaskStateMachine.Next(TaskState.CompletedByAssignees, TaskEvent.RequestApproval) == TaskState.PendingApproval, "approval request");
@@ -175,7 +175,7 @@ internal static class Program
         var allowed = new HashSet<(TaskState, TaskEvent)>
         {
             (TaskState.Created, TaskEvent.SendToInbox), (TaskState.Created, TaskEvent.AssignDirect),
-            (TaskState.PendingAcceptance, TaskEvent.AllAssigneesAccepted),
+            (TaskState.PendingAcceptance, TaskEvent.FirstAssigneeAccepted),
             (TaskState.PendingAcceptance, TaskEvent.AssigneeRejected),
             (TaskState.Accepted, TaskEvent.StartWork), (TaskState.Reopened, TaskEvent.StartWork),
             (TaskState.Accepted, TaskEvent.Complete), (TaskState.InProgress, TaskEvent.Complete),
@@ -248,7 +248,7 @@ internal static class Program
         Assert(!TaskStateMachine.CanTransition(TaskState.PendingAcceptance, TaskEvent.Complete), "cannot complete");
         Assert(!TaskStateMachine.CanTransition(TaskState.PendingAcceptance, TaskEvent.StartWork), "cannot start");
         Assert(TaskStateMachine.CanTransition(TaskState.PendingAcceptance, TaskEvent.AssigneeRejected), "can reject");
-        Assert(TaskStateMachine.CanTransition(TaskState.PendingAcceptance, TaskEvent.AllAssigneesAccepted), "can accept");
+        Assert(TaskStateMachine.CanTransition(TaskState.PendingAcceptance, TaskEvent.FirstAssigneeAccepted), "can accept");
 
         var harness = Harness.Create();
         var team = harness.Owner.CreateTeam("Squadra", TeamMode.Workflow);

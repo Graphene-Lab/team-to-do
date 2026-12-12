@@ -1,4 +1,4 @@
-using TeamToDo.Core.Domain;
+﻿using TeamToDo.Core.Domain;
 using TeamToDo.Core.Localization;
 using TeamToDo.Core.Protocol;
 using TeamToDo.Core.Services;
@@ -873,7 +873,7 @@ internal static partial class Cases
             var allowed = new HashSet<(TaskState, TaskEvent)>
             {
                 (TaskState.Created, TaskEvent.SendToInbox), (TaskState.Created, TaskEvent.AssignDirect),
-                (TaskState.PendingAcceptance, TaskEvent.AllAssigneesAccepted),
+                (TaskState.PendingAcceptance, TaskEvent.FirstAssigneeAccepted),
                 (TaskState.PendingAcceptance, TaskEvent.AssigneeRejected),
                 (TaskState.Accepted, TaskEvent.StartWork), (TaskState.Reopened, TaskEvent.StartWork),
                 (TaskState.Accepted, TaskEvent.Complete), (TaskState.InProgress, TaskEvent.Complete),

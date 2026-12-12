@@ -1,4 +1,4 @@
-﻿# Implementation matrix
+# Implementation matrix
 
 Mapping between the functional specification and the code. The last column names the check of
 `TeamToDo.SelfCheck` that verifies the requirement, or the manual step when the requirement is visual.
@@ -16,7 +16,7 @@ Legend: ✅ implemented · ⚠ implemented with a documented limit · ❌ not im
 | Mode A: hierarchical badges | team colour bar, list name, state chip, counters in `Widgets.TaskCard` | ⚠ visual only, no numeric badge per team |
 | Mode A: push notifications for tasks, completions, members, comments | `NotificationCenter`, `NotificationKind` | ⚠ in-app and email delivered; OS push not wired |
 | Mode A: notification history and "mark all as read" | `NotificationCenter.History`, `MarkAllRead`, `AlertsPage` | ✅ `§8.1` |
-| Mode A: Google Calendar sync | `CalendarSyncService`, `GoogleCalendarProvider` | ✅ `AC-09` |
+| Mode A: calendar export | `CalendarExport` (iCalendar) | ✅ `CAL01` |
 | Mode A: IT/EN language switch (plus FR, ES, DE, RU) | `Localizer`, `ProfilePage` | ✅ `Localisation: six complete dictionaries` |
 | Mode B: inbox, acceptance, approval | `Inbox()`, `AcceptTask`, `ApproveTask` | ✅ `AC-02`, `AC-04` |
 | Mode B: due date with time, not editable by the assignee | `DueDateRules.EnsureCanChange` | ✅ `AC-05` |
@@ -47,7 +47,7 @@ Legend: ✅ implemented · ⚠ implemented with a documented limit · ❌ not im
 | `StopwatchEntry` | `TaskAssignment.Stopwatch*`, `StopwatchPayload` | ✅ |
 | `Template` (shared, exportable, multiple tasks) | `Template`, `ExportTemplate`, `ImportTemplate` | ✅ |
 | `Notification` (type, entity, channel, status) | `Notification`, `NotificationCenter` | ✅ |
-| `CalendarEvent` (provider, external id, status) | `CalendarEvent`, `CalendarSyncService` | ✅ |
+| Calendar export (iCalendar) | `CalendarExport` | ✅ |
 | `ThankYouPoint` (1–5, comment) | `ThankYouPoint`, `GiveThankYou` | ✅ |
 | `BroadcastMessage` | `BroadcastMessage`, `Broadcast` | ✅ |
 
@@ -65,6 +65,10 @@ reputation). Verified by `§5 permission matrix`.
 | Every unlisted pair raises a domain exception | `TaskStateMachine.Next` | ✅ `AC-10` |
 | Terminal states without outgoing transitions | `TaskStateMachine.IsTerminal`, `AllowedEvents` | ✅ `§6.1` |
 | Assignment states and summary | `AssignmentState`, `TaskRules.Summary` | ✅ `§4.6` |
+
+> With several assignees the task becomes `ACCEPTED` at the **first** acceptance (§6.1): the member that
+> has accepted can work and complete without waiting for the others, while the approval still requires
+> every active assignment completed. This deliberately replaces the "all assignees accept" row of table 6.2.
 
 ## §7 Flows
 
@@ -121,6 +125,10 @@ reputation). Verified by `§5 permission matrix`.
 | Import into any calendar (Google, Outlook, Apple) | `.ics` file shared from the task page | ✅ |
 | No Google/Firebase call, no token | no provider, no SDK, no secret | ✅ |
 
+> The original §11 required a Google Calendar synchronisation (AC-09). Per the owner's rule "the app must
+> not depend on Google services", the integration has been replaced by a provider-independent `.ics`
+> export; the requirement is intentionally deviated.
+
 ## §12 Edge cases
 
 | # | Rule | Code | Verification |
@@ -153,7 +161,7 @@ reputation). Verified by `§5 permission matrix`.
 | AC-06 only postponement | `AC-06 due date can only be postponed` |
 | AC-07 Thank You updates the reputation | `AC-07 Thank You points update reputation` |
 | AC-08 late task limited to 1–2 | `AC-08 late task limits the score to 1-2` |
-| AC-09 Google Calendar update/removal | `AC-09 Google Calendar synchronisation` |
+| AC-09 calendar export (replaces the Google sync per the no-Google rule) | `Calendario: export .ics` |
 | AC-10 invalid transition rejected | `AC-10 unlisted transitions rejected` |
 
 ## Not implemented
@@ -180,7 +188,7 @@ reputation). Verified by `§5 permission matrix`.
 | Team colour chosen at creation | `TeamsPage` palette, `Team.Color` |
 | Template export and import | `TeamPage` (export copies the JSON, import reads the clipboard), `ExportTemplate`, `ImportTemplate` |
 | Due date editable in simple mode according to the policy | `TaskPage`, `DueDateRules` |
-| Calendar event removed on completion, configurable | `AppSettings.RemoveEventOnCompletion`, Profile page |
+| Calendar export from the task page | `CalendarExport`, `TaskPage` |
 | Team settings propagated to the members | `UpdateTeam` sends `TeamUpsert` |
 | Tasks visible to every member of the team | `Audience` broadcasts the task commands to all the active members |
 | Join accepted only from the joining user | `ApplyTeamJoin` compares the member with the sender |

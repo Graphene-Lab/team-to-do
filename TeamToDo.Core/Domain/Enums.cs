@@ -1,4 +1,4 @@
-namespace TeamToDo.Core.Domain;
+﻿namespace TeamToDo.Core.Domain;
 
 /// <summary>Operating mode of a team (specification §3).</summary>
 public enum TeamMode
@@ -126,7 +126,7 @@ public enum TaskEvent
     /// <summary>Direct assignment (simple mode).</summary>
     AssignDirect = 1,
     /// <summary>All assignees accepted.</summary>
-    AllAssigneesAccepted = 2,
+    FirstAssigneeAccepted = 2,
     /// <summary>An assignee rejected the task.</summary>
     AssigneeRejected = 3,
     /// <summary>The due date has passed.</summary>

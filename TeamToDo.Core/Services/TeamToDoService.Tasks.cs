@@ -548,7 +548,7 @@ public sealed partial class TeamToDoService
         if (assignment.State is AssignmentState.Accepted or AssignmentState.InProgress or AssignmentState.Completed)
             return;
         if (assignment.State != AssignmentState.PendingAcceptance ||
-            task.State != TaskState.PendingAcceptance)
+            task.State is not (TaskState.PendingAcceptance or TaskState.Accepted))
             throw new DomainException(DomainError.InvalidTransition);
 
         assignment.State = AssignmentState.Accepted;
@@ -556,10 +556,8 @@ public sealed partial class TeamToDoService
         task.UpdatedUtc = now;
 
         var active = TaskRules.ActiveAssignments(task);
-        if (active.Count > 0 && active.All(x => x.State is AssignmentState.Accepted or AssignmentState.InProgress
-                or AssignmentState.Completed) &&
-            TaskStateMachine.CanTransition(task.State, TaskEvent.AllAssigneesAccepted))
-            TaskStateMachine.Apply(task, TaskEvent.AllAssigneesAccepted, now);
+        if (TaskStateMachine.CanTransition(task.State, TaskEvent.FirstAssigneeAccepted))
+            TaskStateMachine.Apply(task, TaskEvent.FirstAssigneeAccepted, now);
     }
 
     private static void RejectCore(TaskItem task, TaskAssignment assignment, string reason, DateTime now,
@@ -775,11 +773,8 @@ public sealed partial class TeamToDoService
         assignment.State = AssignmentState.Accepted;
         assignment.AcceptedUtc = now;
         var active = TaskRules.ActiveAssignments(task);
-        if (task.State == TaskState.PendingAcceptance && active.Count > 0 &&
-            active.All(x => x.State is AssignmentState.Accepted or AssignmentState.InProgress
-                or AssignmentState.Completed) &&
-            TaskStateMachine.CanTransition(task.State, TaskEvent.AllAssigneesAccepted))
-            TaskStateMachine.Apply(task, TaskEvent.AllAssigneesAccepted, now);
+        if (TaskStateMachine.CanTransition(task.State, TaskEvent.FirstAssigneeAccepted))
+            TaskStateMachine.Apply(task, TaskEvent.FirstAssigneeAccepted, now);
     }
 
     private static void EnsureRequesterOrAdmin(bool isRequester, bool isAdmin)

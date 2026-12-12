@@ -141,7 +141,7 @@ internal static partial class Cases
         });
 
         // ------------------------------------------------------------ multi assignee
-        yield return new("M01", "Multi assegnatario", "Il task è accettato solo quando tutti accettano", () =>
+        yield return new("M01", "Multi assegnatario", "Il task è attivo alla prima accettazione", () =>
         {
             using var h = Three(out var team);
             var task = WorkflowTask(h, team, "Due accettazioni", h.B.MeId, h.C.MeId);
@@ -149,9 +149,11 @@ internal static partial class Cases
             h.B.AcceptTask(task.TaskId);
             h.Wait(() => h.A.Task(task.TaskId).Assignments.First(x => x.UserId == h.B.MeId).State == AssignmentState.Accepted,
                 "primo");
-            Assert(h.A.Task(task.TaskId).State == TaskState.PendingAcceptance, h.A.Task(task.TaskId).State.ToString());
+            Assert(h.A.Task(task.TaskId).State == TaskState.Accepted, h.A.Task(task.TaskId).State.ToString());
             h.C.AcceptTask(task.TaskId);
-            h.Wait(() => h.A.Task(task.TaskId).State == TaskState.Accepted, "accettato");
+            h.Wait(() => h.A.Task(task.TaskId).Assignments.First(x => x.UserId == h.C.MeId).State == AssignmentState.Accepted,
+                "secondo");
+            Assert(h.A.Task(task.TaskId).State == TaskState.Accepted, h.A.Task(task.TaskId).State.ToString());
         });
 
         yield return new("M02", "Multi assegnatario", "L'approvazione arriva solo quando tutti completano", () =>
@@ -166,6 +168,22 @@ internal static partial class Cases
             h.Wait(() => h.A.Task(task.TaskId).Assignments.First(x => x.UserId == h.B.MeId).State == AssignmentState.Completed,
                 "primo completato");
             Assert(h.A.Task(task.TaskId).State != TaskState.PendingApproval, "approvazione anticipata");
+            h.C.CompleteTask(task.TaskId);
+            h.Wait(() => h.A.Task(task.TaskId).State == TaskState.PendingApproval, "approvazione");
+        });
+
+        yield return new("M04", "Multi assegnatario", "Chi ha accettato completa senza attendere gli altri", () =>
+        {
+            using var h = Three(out var team);
+            var task = WorkflowTask(h, team, "Completa subito", h.B.MeId, h.C.MeId);
+            h.Wait(() => h.B.Inbox().Count == 1 && h.C.Inbox().Count == 1, "inbox");
+            h.B.AcceptTask(task.TaskId);
+            h.Wait(() => h.A.Task(task.TaskId).State == TaskState.Accepted, "attivo");
+            h.B.CompleteTask(task.TaskId);
+            h.Wait(() => h.A.Task(task.TaskId).Assignments.First(x => x.UserId == h.B.MeId).State == AssignmentState.Completed,
+                "completato");
+            Assert(h.A.Task(task.TaskId).State != TaskState.PendingApproval, "approvazione anticipata");
+            h.C.AcceptTask(task.TaskId);
             h.C.CompleteTask(task.TaskId);
             h.Wait(() => h.A.Task(task.TaskId).State == TaskState.PendingApproval, "approvazione");
         });
