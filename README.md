@@ -7,6 +7,10 @@ third-party cloud.
 [Graphene Lab](https://graphenelab.it/) · Windows · Android · iOS (MAUI) · English, Italiano, Français,
 Español, Deutsch, Русский
 
+[![Latest release](https://img.shields.io/github/v/release/Graphene-Lab/team-to-do?label=latest&color=2E7D5B)](https://github.com/Graphene-Lab/team-to-do/releases/latest)
+[![Download Windows x64](https://img.shields.io/badge/Download-Windows%20x64-2E7D5B?logo=windows&logoColor=white)](https://github.com/Graphene-Lab/team-to-do/releases/latest/download/TeamToDo-windows-x64.zip)
+[![Download Android APK](https://img.shields.io/badge/Download-Android%20APK-2E7D5B?logo=android&logoColor=white)](https://github.com/Graphene-Lab/team-to-do/releases/latest/download/TeamToDo-android.apk)
+
 ## Why sovereignty
 
 - **No Google, no Firebase, no external push.** The only network dependency is your router
