@@ -32,6 +32,8 @@ Español, Deutsch, Русский
 - Teams with roles, invite link (also as QR), lists with drag-and-drop order, task templates.
 - Tasks with due date and time, start visibility, priority, multi-assignee state ("3 of 5 completed"),
   mandatory checklist, comments with mentions, attachments, voice notes, stopwatch, multiple reminders.
+- **Internal calendar** with month and week views: tasks coloured by team, the agenda of the selected day,
+  and a tap to open the task. It is a view of "My Tasks", not a separate event store.
 - Transfer of a task to another member, rework counter and escalation after three reworks.
 - **Thank You points** 1–5 with the reputation flower (withered, neutral, blooming), daily total for the
   assignee, detail reserved to the owner/admin.
