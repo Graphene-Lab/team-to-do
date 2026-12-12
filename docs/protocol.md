@@ -1,0 +1,153 @@
+# Team To Do protocol
+
+## Transport
+
+| Item | Value |
+|---|---|
+| Sub-application id | `BitConverter.ToUInt16("tt")` = `0x7474` |
+| Message type | `MessageType.SubApplicationCommandWithParameters` |
+| Encryption | The channel of `EncryptedMessaging` (per-message key rotation) |
+| Routing | `RouterServer`; direct forwarding to the connected recipient |
+
+### Delivery rules (measured)
+
+- The recipient must know the sender: the first packet is preceded by the contact card
+  (`SendMyContact.Send`), otherwise the recipient discards the message.
+- The router does not deliver spooled packets (`directlyWithoutSpooler: false`) on the production hub: a
+  probe was still undelivered after 200 s. The application sends directly.
+- A direct packet is sent three times (0 s, 1.2 s, 3.7 s) because a recipient that is between two polls
+  can miss it; duplicates are discarded by `ProtocolEnvelope.Id`.
+- While offline the outbox keeps the packet for two minutes and flushes it on reconnection.
+| Encoding | UTF-8 JSON, one length-prefixed parameter per packet |
+
+## Envelope
+
+Every command carries the same JSON envelope in parameter 0:
+
+```json
+{
+  "Id": "8f0c…",
+  "ReplyTo": null,
+  "Version": 1,
+  "TeamId": "3b7e…",
+  "SenderId": "1234567890",
+  "SenderName": "Andrea",
+  "SenderPublicKey": "A4f7EZ…",
+  "SentUtc": "2026-12-12T09:00:00Z",
+  "Payload": "{ … command specific JSON … }"
+}
+```
+
+`Id` is used to discard duplicates (`TeamToDoState.ProcessedMessages`); `SenderPublicKey` lets the
+recipient answer even when the sender is not in the address book yet.
+
+## Commands
+
+| Value | Command | Payload | Meaning |
+|---:|---|---|---|
+| 0 | `Hello` | `HelloPayload` | Announce identity |
+| 1 | `HelloAck` | `HelloPayload` | Answer |
+| 10 | `TeamUpsert` | `Team` | Create or update a team |
+| 11 | `TeamJoin` | `TeamJoinPayload` | Join through an invite link |
+| 12 | `MembershipChanged` | `MembershipChangedPayload` | Membership added or updated |
+| 13 | `MembershipRemoved` | `MembershipChangedPayload` | Membership removed |
+| 20 | `ListUpsert` | `TaskList` | Create or update a list |
+| 21 | `ListArchive` | `TaskList` | Archive a list |
+| 22 | `ListReorder` | `ListReorderPayload` | Persist the drag and drop order |
+| 30 | `TaskUpsert` | `TaskItem` | Create or update a task |
+| 31 | `TaskAssign` | `TaskItem` | Assignment |
+| 32 | `TaskAccept` | `TaskActionPayload` | Assignee accepted |
+| 33 | `TaskReject` | `TaskActionPayload` | Assignee rejected |
+| 34 | `TaskStart` | `TaskActionPayload` | Work started |
+| 35 | `TaskComplete` | `TaskActionPayload` | Assignee completed |
+| 36 | `TaskApprove` | `TaskActionPayload` | Requester approved |
+| 37 | `TaskRejectCompletion` | `TaskActionPayload` | Requester rejected the completion |
+| 38 | `TaskReopen` | `TaskActionPayload` | Assignee resumed |
+| 39 | `TaskCancel` | `TaskActionPayload` | Task cancelled |
+| 40 | `TaskArchive` | `TaskActionPayload` | Task archived |
+| 41 | `TaskTransfer` | `TaskTransferPayload` | Transfer to another member |
+| 42 | `TaskDueDateChanged` | `DueDateChangedPayload` | Postponement |
+| 50 | `CommentAdd` | `Comment` | Comment |
+| 51 | `AttachmentAdd` | `Attachment` | Attachment (base64 content) |
+| 52 | `VoiceNoteAdd` | `VoiceNote` | Voice note |
+| 53 | `SubtaskUpsert` | `Subtask` | Checklist item |
+| 54 | `StopwatchUpdate` | `StopwatchPayload` | Start, pause, resume |
+| 60 | `ReminderSet` | `TaskItem` | Reminders of a task |
+| 61 | `NotificationPush` | `NotificationPushPayload` | Notification for the recipient |
+| 62 | `NotificationAck` | — | Notifications read |
+| 70 | `TemplateUpsert` | `Template` | Template |
+| 71 | `BroadcastPost` | `BroadcastMessage` | Broadcast |
+| 80 | `ThankYouPost` | `ThankYouPoint` | Thank You point |
+| 90 | `CalendarSync` | `CalendarEvent` | Calendar status |
+| 100 | `SyncRequest` | `SyncRequestPayload` | Ask for a snapshot |
+| 101 | `SyncSnapshot` | `SyncSnapshotPayload` | Snapshot of the shared teams |
+| 200 | `Ack` | `AckPayload` | Positive answer |
+| 201 | `Error` | `AckPayload` | Domain rule violation |
+
+## Invite link
+
+```
+ttd://join/<base64url(JSON)>
+```
+
+```json
+{
+  "V": 1,
+  "TeamId": "…",
+  "TeamName": "Progetto",
+  "Mode": "Workflow",
+  "Color": "#2E7D5B",
+  "OwnerId": "1234567890",
+  "OwnerName": "Andrea",
+  "OwnerPublicKey": "A4f7EZ…"
+}
+```
+
+The link carries the public key of the owner so the invitee can open a contact and send `TeamJoin`
+without a previous exchange.
+
+## Flows
+
+### Join
+
+```
+invitee                         owner                          other members
+  | JoinTeam(code)                 |                                   |
+  |-- TeamJoin(team, me) --------->|                                   |
+  |                               | upsert membership (ACTIVE)         |
+  |                               |-- MembershipChanged -------------->|
+  |<-- SyncSnapshot(team) ---------|                                   |
+  |<-- MembershipChanged ----------|                                   |
+```
+
+### Workflow task
+
+```
+requester                        assignee
+  | CreateTask (WORKFLOW)          |
+  |-- TaskUpsert ----------------->|  PENDING_ACCEPTANCE
+  |<-- TaskAccept -----------------|  ACCEPTED
+  |<-- TaskStart ------------------|  IN_PROGRESS
+  |<-- TaskComplete ---------------|  COMPLETED_BY_ASSIGNEES → PENDING_APPROVAL
+  | TaskApprove ------------------>|  APPROVED
+  | ThankYouPost ----------------->|  reputation updated
+```
+
+### Transfer (申し送り)
+
+```
+assignee A                        assignee B
+  |-- TaskTransfer(task) --------->|  new assignment PENDING_ACCEPTANCE
+  |-- TaskUpsert (requester) ----->|  requester and owner see the new assignment
+```
+
+### Restore a device
+
+The new device regenerates the identity from the passphrase, then sends `SyncRequest` to the members of
+every team; each member answers with `SyncSnapshot` containing teams, memberships, lists, tasks,
+templates and points. `SyncSnapshot` is applied with the same rules as the live commands.
+
+## Errors
+
+A command that violates a domain rule is answered with `Error` and an `AckPayload` carrying the
+`DomainError` code; the sender localises it with `Localizer.GetError`.

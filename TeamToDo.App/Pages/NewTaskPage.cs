@@ -1,0 +1,235 @@
+﻿namespace TeamToDo.App.Pages;
+
+using TeamToDo.App.Services;
+using TeamToDo.Core.Domain;
+using TeamToDo.Core.Localization;
+using TeamToDo.Core.Services;
+
+/// <summary>Creation of a task, with the fields required by the two operating modes.</summary>
+public sealed class NewTaskPage : PageBase
+{
+    private string _teamId;
+    private string _listId;
+    private string _title;
+    private string _description;
+    private bool _hasDue = true;
+    private DateTime _dueDate;
+    private TimeSpan _dueTime = new(18, 0, 0);
+    private DateTime? _startVisibility;
+    private int _priority = 1;
+    private bool _assignAll;
+    private readonly HashSet<string> _selected = new();
+    private readonly List<SubtaskDraft> _drafts = new();
+    private readonly List<TimeSpan> _reminders = new();
+
+    public NewTaskPage(string teamId = null, string listId = null)
+    {
+        _teamId = teamId;
+        _listId = listId;
+        _dueDate = DateTime.Today.AddDays(1);
+        Title = T.Get(L.NewTask);
+    }
+
+    protected override View BuildContent()
+    {
+        var teams = App.Service.Teams().ToList();
+        if (teams.Count == 0)
+            return Scroll(Ui.Label(T.Get(L.NoTeams), 14, false, Ui.Muted));
+
+        _teamId ??= teams[0].TeamId;
+        var team = teams.FirstOrDefault(x => x.TeamId == _teamId) ?? teams[0];
+        _teamId = team.TeamId;
+
+        var lists = App.Service.Lists(_teamId).ToList();
+        if (lists.Count == 0)
+            return Scroll(Ui.Label(T.Get(L.NoLists), 14, false, Ui.Muted));
+        if (_listId == null || lists.All(x => x.ListId != _listId))
+            _listId = lists[0].ListId;
+
+        var members = App.Service.Members(_teamId).Where(x => x.UserId != App.Service.MeId).ToList();
+
+        var teamPicker = Ui.Picker(teams.Select(x => x.Name),
+            Math.Max(0, teams.FindIndex(x => x.TeamId == _teamId)), index =>
+            {
+                _teamId = teams[index].TeamId;
+                _listId = null;
+                _selected.Clear();
+                Rebuild();
+            });
+        var listPicker = Ui.Picker(lists.Select(x => x.Name),
+            Math.Max(0, lists.FindIndex(x => x.ListId == _listId)), index => _listId = lists[index].ListId);
+        var priorityPicker = Ui.Picker(new[] { T.Get(L.Low), T.Get(L.Medium), T.Get(L.High), T.Get(L.Urgent) },
+            _priority, index => _priority = index);
+
+        var titleEntry = Ui.Entry(T.Get(L.Title), _title);
+        titleEntry.MaxLength = 200;
+        titleEntry.TextChanged += (_, e) => _title = e.NewTextValue;
+        var descriptionEditor = Ui.Editor(T.Get(L.Description), _description);
+        descriptionEditor.TextChanged += (_, e) => _description = e.NewTextValue;
+
+        var hasDue = new Switch { IsToggled = _hasDue, OnColor = Ui.Primary };
+        hasDue.Toggled += (_, e) => _hasDue = e.Value;
+        var datePicker = new DatePicker { Date = _dueDate };
+        datePicker.DateSelected += (_, _) => _dueDate = datePicker.Date ?? _dueDate;
+        var timePicker = new TimePicker { Time = _dueTime };
+        timePicker.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(TimePicker.Time))
+                _dueTime = timePicker.Time ?? _dueTime;
+        };
+
+        var startSwitch = new Switch { IsToggled = _startVisibility != null, OnColor = Ui.Primary };
+        var startDate = new DatePicker { Date = _startVisibility ?? DateTime.Today };
+        startSwitch.Toggled += (_, e) =>
+            _startVisibility = e.Value ? startDate.Date ?? DateTime.Today : null;
+        startDate.DateSelected += (_, _) =>
+        {
+            if (startSwitch.IsToggled)
+                _startVisibility = startDate.Date ?? DateTime.Today;
+        };
+
+        var assignees = new VerticalStackLayout { Spacing = 4 };
+        foreach (var member in members)
+        {
+            var userId = member.UserId;
+            var check = new CheckBox { IsChecked = _selected.Contains(userId), Color = Ui.Primary };
+            check.CheckedChanged += (_, e) =>
+            {
+                if (e.Value)
+                    _selected.Add(userId);
+                else
+                    _selected.Remove(userId);
+            };
+            var row = new Grid
+            {
+                ColumnDefinitions = { new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Star) }
+            };
+            row.Add(check, 0, 0);
+            row.Add(Ui.Label(member.DisplayName ?? userId, 14), 1, 0);
+            assignees.Children.Add(row);
+        }
+
+        var assignAll = new Switch { IsToggled = _assignAll, OnColor = Ui.Primary };
+        assignAll.Toggled += (_, e) => _assignAll = e.Value;
+
+        var checklist = new VerticalStackLayout { Spacing = 4 };
+        foreach (var draft in _drafts.ToList())
+        {
+            var current = draft;
+            var row = new Grid
+            {
+                ColumnDefinitions =
+                {
+                    new ColumnDefinition(GridLength.Star),
+                    new ColumnDefinition(GridLength.Auto)
+                }
+            };
+            row.Add(Ui.Label((current.Required ? "★ " : "• ") + current.Title, 14), 0, 0);
+            row.Add(Ui.Button("×", () =>
+            {
+                _drafts.Remove(current);
+                Rebuild();
+            }, false), 1, 0);
+            checklist.Children.Add(row);
+        }
+
+        var reminderList = new VerticalStackLayout { Spacing = 2 };
+        foreach (var reminder in _reminders.ToList())
+        {
+            var current = reminder;
+            var row = new Grid
+            {
+                ColumnDefinitions =
+                {
+                    new ColumnDefinition(GridLength.Star),
+                    new ColumnDefinition(GridLength.Auto)
+                }
+            };
+            row.Add(Ui.Label(T.Get(L.ReminderBefore) + " " + Describe(current), 13), 0, 0);
+            row.Add(Ui.Button("×", () =>
+            {
+                _reminders.Remove(current);
+                Rebuild();
+            }, false), 1, 0);
+            reminderList.Children.Add(row);
+        }
+
+        var create = Ui.Button(T.Get(L.Create), () => _ = CreateAsync(team));
+
+        return Scroll(
+            Ui.Label(T.Get(L.NewTask), 24, true),
+            Ui.Card(
+                Ui.Caption(T.Get(L.Teams)), teamPicker,
+                Ui.Caption(T.Get(L.Lists)), listPicker,
+                Ui.Caption(T.Get(L.Title)), titleEntry,
+                Ui.Caption(T.Get(L.Description)), descriptionEditor,
+                Ui.Caption(T.Get(L.Priority)), priorityPicker),
+            Ui.Card(
+                Ui.Label(T.Get(L.DueDate), 17, true),
+                Ui.Caption(T.Get(L.DueDateRequired)),
+                hasDue, datePicker, timePicker),
+            Ui.Card(
+                Ui.Label(T.Get(L.StartVisibility), 17, true),
+                Ui.Row(Ui.Label(T.Get(L.StartVisibility), 14), startSwitch),
+                startDate),
+            Ui.Card(
+                Ui.Label(T.Get(L.Assignees), 17, true),
+                Ui.Row(Ui.Label(T.Get(L.AssignToAll), 14), assignAll),
+                assignees),
+            Ui.Card(
+                Ui.Label(T.Get(L.Checklist), 17, true),
+                checklist,
+                Ui.Button(T.Get(L.AddSubtask), () => _ = AddSubtaskAsync(), false)),
+            Ui.Card(
+                Ui.Label(T.Get(L.Reminders), 17, true),
+                reminderList,
+                Ui.Row(
+                    Ui.Button("1 " + T.Get(L.Days), () =>
+                    {
+                        _reminders.Add(TimeSpan.FromDays(1));
+                        Rebuild();
+                    }, false),
+                    Ui.Button("3 " + T.Get(L.Hours), () =>
+                    {
+                        _reminders.Add(TimeSpan.FromHours(3));
+                        Rebuild();
+                    }, false))),
+            create);
+    }
+
+    private async Task AddSubtaskAsync()
+    {
+        var title = await Prompt(T.Get(L.AddSubtask), T.Get(L.Title), T.Get(L.Create), T.Get(L.Cancel));
+        if (string.IsNullOrWhiteSpace(title))
+            return;
+        var required = await Ask(T.Get(L.AddSubtask), T.Get(L.Required) + "?");
+        _drafts.Add(new SubtaskDraft(title, required));
+        Rebuild();
+    }
+
+    private async Task CreateAsync(Team team)
+    {
+        try
+        {
+            var due = _hasDue ? _dueDate.Date.Add(_dueTime) : (DateTime?)null;
+            var assignees = _assignAll
+                ? App.Service.Members(_teamId).Where(x => x.UserId != App.Service.MeId).Select(x => x.UserId).ToList()
+                : _selected.ToList();
+
+            App.Service.CreateTask(_teamId, _listId, _title, _description, due, (TaskPriority)_priority,
+                assignees, _drafts, _reminders, _startVisibility);
+            await Navigation.PopAsync();
+        }
+        catch (DomainException exception)
+        {
+            await Alert(T.GetError(exception));
+        }
+        catch (Exception exception)
+        {
+            await Alert(exception.Message);
+        }
+    }
+
+    private static string Describe(TimeSpan value) =>
+        value.TotalDays >= 1 ? $"{(int)value.TotalDays} d" : $"{(int)value.TotalHours} h";
+}

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <Configurations>Debug;Release</Configurations>
+    <GenerateDocumentationFile>False</GenerateDocumentationFile>
+    <RootNamespace>TeamToDo.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Dual-reference pattern used across this solution: the local sibling project wins when present,
+         the published NuGet package is used when the sibling repository is not checked out. -->
+    <ProjectReference Include="..\..\..\..\EncryptedMessaging\EncryptedMessaging\EncryptedMessaging.csproj" Condition="Exists('..\..\..\..\EncryptedMessaging\EncryptedMessaging\EncryptedMessaging.csproj')" />
+    <PackageReference Include="EncryptedMessaging" Version="1.*" Condition="!Exists('..\..\..\..\EncryptedMessaging\EncryptedMessaging\EncryptedMessaging.csproj')" />
+  </ItemGroup>
+
+</Project>
