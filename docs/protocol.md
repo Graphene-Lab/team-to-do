@@ -1,4 +1,4 @@
-# Team To Do protocol
+﻿# Team To Do protocol
 
 ## Transport
 
@@ -78,7 +78,6 @@ recipient answer even when the sender is not in the address book yet.
 | 70 | `TemplateUpsert` | `Template` | Template |
 | 71 | `BroadcastPost` | `BroadcastMessage` | Broadcast |
 | 80 | `ThankYouPost` | `ThankYouPoint` | Thank You point |
-| 90 | `CalendarSync` | `CalendarEvent` | Calendar status |
 | 100 | `SyncRequest` | `SyncRequestPayload` | Ask for a snapshot |
 | 101 | `SyncSnapshot` | `SyncSnapshotPayload` | Snapshot of the shared teams |
 | 200 | `Ack` | `AckPayload` | Positive answer |
