@@ -54,12 +54,14 @@ public sealed class TasksPage : PageBase
         var unread = App.Service.UnreadNotifications();
         var add = Ui.Button("+", () => Navigate(new NewTaskPage()));
         add.WidthRequest = 46;
+        var calendarButton = Ui.Button("📅", () => Navigate(new CalendarPage()), false);
+        calendarButton.WidthRequest = 46;
         header.Add(new VerticalStackLayout
         {
             Spacing = 2,
             Children =
             {
-                add,
+                Ui.Row(add, calendarButton),
                 unread > 0 ? Ui.Caption(unread.ToString()) : new BoxView { HeightRequest = 0 }
             }
         }, 1, 0);

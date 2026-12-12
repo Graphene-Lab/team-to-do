@@ -332,6 +332,34 @@ internal static partial class Cases
             Assert(empty.Contains("BEGIN:VCALENDAR") && !empty.Contains("BEGIN:VEVENT"), "senza scadenza");
         });
 
+        yield return new("CAL02", "Calendario", "I task sono raggruppati per giorno e colorati per team", () =>
+        {
+            var now = new DateTime(2026, 12, 13, 9, 0, 0, DateTimeKind.Utc);
+            var team = new Team { Color = "#123456" };
+            var today = new TaskItem { Title = "Oggi", DueAt = now.Date.AddHours(18) };
+            var tomorrow = new TaskItem { Title = "Domani", DueAt = now.Date.AddDays(1).AddHours(18) };
+            var noDue = new TaskItem { Title = "Senza scadenza" };
+            var tasks = new[] { today, tomorrow, noDue };
+
+            Assert(CalendarData.TasksOn(now.Date, tasks, now).Single().Title == "Oggi", "giorno");
+            var counts = CalendarData.CountByDay(tasks);
+            Assert(counts.Count == 2 && counts[now.Date] == 1 && counts[now.Date.AddDays(1)] == 1, "conteggi");
+            Assert(CalendarData.TeamColour(today, team) == "#123456", "colore");
+        });
+
+        yield return new("CAL03", "Calendario", "Un task non visibile prima della data di inizio non compare", () =>
+        {
+            var now = new DateTime(2026, 12, 13, 9, 0, 0, DateTimeKind.Utc);
+            var task = new TaskItem
+            {
+                Title = "Futuro",
+                DueAt = now.AddDays(2),
+                StartVisibilityAt = now.AddDays(1)
+            };
+            Assert(CalendarData.TasksOn(now.Date.AddDays(2), new[] { task }, now).Count == 0, "nascosto");
+            Assert(CalendarData.TasksOn(now.Date.AddDays(2), new[] { task }, now.AddDays(1)).Count == 1, "visibile");
+        });
+
         // ------------------------------------------------------------ speech
         yield return new("SP01", "Creazione vocale", "Il parser riconosce le sei lingue", () =>
         {

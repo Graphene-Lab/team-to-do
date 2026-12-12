@@ -212,6 +212,9 @@ public static class L
     public const string InvalidContact = "InvalidContact";
     public const string AddToCalendar = "AddToCalendar";
     public const string ExportCalendar = "ExportCalendar";
+    public const string Calendar = "Calendar";
+    public const string MonthView = "MonthView";
+    public const string WeekView = "WeekView";
     public const string CalendarError = "CalendarError";
     public const string ReputationVisible = "ReputationVisible";
     public const string AllowAssigneeDueDate = "AllowAssigneeDueDate";
