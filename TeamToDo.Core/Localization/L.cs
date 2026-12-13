@@ -287,6 +287,7 @@ public static class L
     // Domain errors
     public const string ErrorInvalidTransition = "ErrorInvalidTransition";
     public const string ErrorTitleRequired = "ErrorTitleRequired";
+    public const string ErrorDisplayNameRequired = "ErrorDisplayNameRequired";
     public const string ErrorDueDateRequiredInWorkflow = "ErrorDueDateRequiredInWorkflow";
     public const string ErrorAssigneeRequiredInWorkflow = "ErrorAssigneeRequiredInWorkflow";
     public const string ErrorDueDateImmutableForAssignee = "ErrorDueDateImmutableForAssignee";

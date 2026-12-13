@@ -23,7 +23,8 @@ public sealed class ProfilePage : PageBase
 
     private View BuildSetup()
     {
-        var name = Ui.Entry(T.Get(L.DisplayName), App.Service.State.Me?.DisplayName);
+        var name = Ui.Entry(T.Get(L.DisplayName),
+            App.Service.State.Me?.DisplayName ?? AppServices.SuggestedDisplayName());
         var entry = Ui.Entry(T.Get(L.EntryPoint),
             string.IsNullOrWhiteSpace(App.Service.State.Settings.EntryPoint) ? "server.tc0.it" : App.Service.State.Settings.EntryPoint);
         var passphrase = Ui.Entry(T.Get(L.Passphrase));
@@ -47,9 +48,16 @@ public sealed class ProfilePage : PageBase
 
     private async Task ConnectAsync(string entryPoint, string passphrase, string displayName)
     {
+        var name = (displayName ?? string.Empty).Trim();
+        if (name.Length == 0)
+        {
+            await Alert(T.Get(L.ErrorDisplayNameRequired));
+            return;
+        }
+
         try
         {
-            await App.ConnectAsync(entryPoint, passphrase, displayName);
+            await App.ConnectAsync(entryPoint, passphrase, name);
             await Alert(T.Get(L.IdentityCreated));
             Rebuild();
         }
@@ -93,8 +101,9 @@ public sealed class ProfilePage : PageBase
             Ui.Button(T.Get(L.Connect), () => _ = ReconnectAsync(entryPointEntry.Text)),
             Ui.Caption(T.Get(L.Passphrase)), passphraseEntry,
             Ui.Button(T.Get(L.RecoverWithPassphrase),
-                () => _ = RecoverAsync(entryPointEntry.Text, passphraseEntry.Text), false),
-            Ui.Button(T.Get(L.GenerateNewIdentity), () => _ = GenerateAsync(entryPointEntry.Text), false));
+                () => _ = RecoverAsync(entryPointEntry.Text, passphraseEntry.Text, nameEntry.Text), false),
+            Ui.Button(T.Get(L.GenerateNewIdentity),
+                () => _ = GenerateAsync(entryPointEntry.Text, nameEntry.Text), false));
 
         var smtpHost = Ui.Entry("smtp.example.com", settings.SmtpHost);
         var smtpPort = Ui.Entry("587", settings.SmtpPort.ToString(), true);
@@ -368,11 +377,18 @@ public sealed class ProfilePage : PageBase
         }
     }
 
-    private async Task RecoverAsync(string entryPoint, string passphrase)
+    private async Task RecoverAsync(string entryPoint, string passphrase, string displayName)
     {
+        var name = (displayName ?? string.Empty).Trim();
+        if (name.Length == 0)
+        {
+            await Alert(T.Get(L.ErrorDisplayNameRequired));
+            return;
+        }
+
         try
         {
-            await App.ConnectAsync(entryPoint, passphrase, App.Service.State.Me?.DisplayName);
+            await App.ConnectAsync(entryPoint, passphrase, name);
             await Alert(T.Get(L.IdentityCreated));
             Rebuild();
         }
@@ -386,14 +402,21 @@ public sealed class ProfilePage : PageBase
         }
     }
 
-    private async Task GenerateAsync(string entryPoint)
+    private async Task GenerateAsync(string entryPoint, string displayName)
     {
+        var name = (displayName ?? string.Empty).Trim();
+        if (name.Length == 0)
+        {
+            await Alert(T.Get(L.ErrorDisplayNameRequired));
+            return;
+        }
+
         if (!await Confirm(T.Get(L.GenerateNewIdentity) + "? " + T.Get(L.Delete) + "?"))
             return;
         App.DeleteLocalData();
         try
         {
-            await App.ConnectAsync(entryPoint, null, null);
+            await App.ConnectAsync(entryPoint, null, name);
             Rebuild();
         }
         catch (Exception exception)

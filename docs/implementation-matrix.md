@@ -213,6 +213,7 @@ execution of projects.
 | Employee mode with PIN | `UserMode`, `AppSettings.PinSalt/PinHash`, `PinLock` (PBKDF2-SHA256, 100k), `SetMode`/`SetPin`/`ExitEmployeeMode`, `ActorContext.EmployeeMode` |
 | Actions forbidden in employee mode | `PermissionMatrix.BlockedInEmployeeMode`: team, invite, remove, broadcast, list, archive list, create task, assign, transfer, due date workflow, reminder, Thank You point, template |
 | The employee still executes and reports progress | Accept, start, complete, reopen, comment, attach, voice note and stopwatch remain allowed |
+| Mandatory display name, proposed from the operating system account | `Services/DisplayNames.cs` (`Suggest`, `Normalize`), `DomainError.DisplayNameRequired`, first-start `SetupPage`, `AppServices.SuggestedDisplayName`, `ProfilePage` |
 
 Checks: `TeamToDo.Scenarios` grows to 122 (PR01–PR09), `TeamToDo.SelfCheck` stays at 31.
 

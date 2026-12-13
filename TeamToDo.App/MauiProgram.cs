@@ -19,7 +19,7 @@ public sealed class App : Application
     protected override Window CreateWindow(IActivationState activationState)
     {
         AppServices.Start();
-        var window = new Window(new AppShell());
+        var window = new Window(AppServices.Current.HasIdentity ? new AppShell() : new SetupPage());
         var profile = AppServices.Current.Profile;
         if (!string.IsNullOrEmpty(profile))
             window.Title = "Team To Do — " + profile;

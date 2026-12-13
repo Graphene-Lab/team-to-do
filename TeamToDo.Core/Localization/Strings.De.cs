@@ -258,6 +258,7 @@ internal static class StringsDe
         [L.Warning] = "Warnung",
         [L.ErrorInvalidTransition] = "Vorgang im aktuellen Status nicht erlaubt",
         [L.ErrorTitleRequired] = "Der Titel ist erforderlich",
+        [L.ErrorDisplayNameRequired] = "Der Anzeigename ist erforderlich",
         [L.ErrorDueDateRequiredInWorkflow] = "Im Workflow-Modus ist die Fälligkeit erforderlich",
         [L.ErrorAssigneeRequiredInWorkflow] = "Mindestens eine zugewiesene Person ist erforderlich",
         [L.ErrorDueDateImmutableForAssignee] = "Zugewiesene können die Fälligkeit nicht ändern",

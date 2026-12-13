@@ -258,6 +258,7 @@ internal static class StringsIt
         [L.Warning] = "Avviso",
         [L.ErrorInvalidTransition] = "Operazione non consentita nello stato attuale",
         [L.ErrorTitleRequired] = "Il titolo è obbligatorio",
+        [L.ErrorDisplayNameRequired] = "Il nome visualizzato è obbligatorio",
         [L.ErrorDueDateRequiredInWorkflow] = "La scadenza è obbligatoria in modalità workflow",
         [L.ErrorAssigneeRequiredInWorkflow] = "Serve almeno un assegnatario",
         [L.ErrorDueDateImmutableForAssignee] = "L'assegnatario non può modificare la scadenza",

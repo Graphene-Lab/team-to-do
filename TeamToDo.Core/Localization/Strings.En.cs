@@ -258,6 +258,7 @@ internal static class StringsEn
         [L.Warning] = "Warning",
         [L.ErrorInvalidTransition] = "This operation is not allowed in the current state",
         [L.ErrorTitleRequired] = "The title is required",
+        [L.ErrorDisplayNameRequired] = "The display name is required",
         [L.ErrorDueDateRequiredInWorkflow] = "The due date is required in workflow mode",
         [L.ErrorAssigneeRequiredInWorkflow] = "At least one assignee is required",
         [L.ErrorDueDateImmutableForAssignee] = "The assignee cannot change the due date",

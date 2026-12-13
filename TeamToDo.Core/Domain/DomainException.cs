@@ -29,7 +29,8 @@ public enum DomainError
     VoiceNoteTooLong,
     InvalidPeriod,
     PinRequired,
-    WrongPin
+    WrongPin,
+    DisplayNameRequired
 }
 
 /// <summary>Exception raised when a rule of the functional specification is violated.</summary>

@@ -71,12 +71,10 @@ public sealed partial class TeamToDoService
     /// <summary>Changes the display name of the user and updates the membership of every team.</summary>
     public void SetDisplayName(string name)
     {
-        if (string.IsNullOrWhiteSpace(name))
-            throw new DomainException(DomainError.TitleRequired);
         if (State.Me == null)
             throw new DomainException(DomainError.NotFound);
 
-        State.Me.DisplayName = name.Trim();
+        State.Me.DisplayName = DisplayNames.Normalize(name);
         State.Me.UpdatedUtc = _clock();
 
         foreach (var membership in State.Memberships.Where(x =>

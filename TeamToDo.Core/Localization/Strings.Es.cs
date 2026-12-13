@@ -258,6 +258,7 @@ internal static class StringsEs
         [L.Warning] = "Aviso",
         [L.ErrorInvalidTransition] = "Operación no permitida en el estado actual",
         [L.ErrorTitleRequired] = "El título es obligatorio",
+        [L.ErrorDisplayNameRequired] = "El nombre visible es obligatorio",
         [L.ErrorDueDateRequiredInWorkflow] = "El vencimiento es obligatorio en modo flujo de trabajo",
         [L.ErrorAssigneeRequiredInWorkflow] = "Se necesita al menos un asignado",
         [L.ErrorDueDateImmutableForAssignee] = "El asignado no puede cambiar el vencimiento",

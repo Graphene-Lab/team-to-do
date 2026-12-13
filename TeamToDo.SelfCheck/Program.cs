@@ -24,6 +24,7 @@ internal static class Program
         Run("Localisation: six complete dictionaries", LocalisationComplete);
         Run("Localisation: device language selection", LocalisationDevice);
         Run("Localisation: domain error messages", LocalisationErrors);
+        Run("Identità: nome visualizzato obbligatorio e proposto", DisplayNameRule);
 
         Run("AC-01 title required", TitleRequired);
         Run("§6.2 valid transitions", ValidTransitions);
@@ -836,6 +837,17 @@ internal static class Program
         var (service, team, _) = SingleUser();
         var list = service.CreateList(team.TeamId, "Lista");
         return (service, team, list);
+    }
+
+    private static void DisplayNameRule()
+    {
+        Assert(DisplayNames.Suggest("andrea") == "Andrea", "proposta dal sistema");
+        Assert(DisplayNames.Suggest("  ") == null, "vuoto");
+        Assert(DisplayNames.Suggest("1234") == null, "senza lettere");
+        Assert(DisplayNames.Suggest("android") == null, "nome generico");
+        Assert(DisplayNames.Normalize("  Anna ") == "Anna", "spazi rimossi");
+        var error = Throws<DomainException>(() => DisplayNames.Normalize(" "));
+        Assert(error.Error == DomainError.DisplayNameRequired, error.Error.ToString());
     }
 
     private static (TeamToDoService Service, Team Team, TaskList List) SingleUser()

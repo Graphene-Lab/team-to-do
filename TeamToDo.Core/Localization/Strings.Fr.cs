@@ -258,6 +258,7 @@ internal static class StringsFr
         [L.Warning] = "Avertissement",
         [L.ErrorInvalidTransition] = "Opération non autorisée dans l'état actuel",
         [L.ErrorTitleRequired] = "Le titre est obligatoire",
+        [L.ErrorDisplayNameRequired] = "Le nom affiché est obligatoire",
         [L.ErrorDueDateRequiredInWorkflow] = "L'échéance est obligatoire en mode workflow",
         [L.ErrorAssigneeRequiredInWorkflow] = "Au moins un destinataire est nécessaire",
         [L.ErrorDueDateImmutableForAssignee] = "Le destinataire ne peut pas modifier l'échéance",

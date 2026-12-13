@@ -122,6 +122,7 @@ public sealed class Localizer
     {
         DomainError.InvalidTransition => L.ErrorInvalidTransition,
         DomainError.TitleRequired => L.ErrorTitleRequired,
+        DomainError.DisplayNameRequired => L.ErrorDisplayNameRequired,
         DomainError.DueDateRequiredInWorkflow => L.ErrorDueDateRequiredInWorkflow,
         DomainError.AssigneeRequiredInWorkflow => L.ErrorAssigneeRequiredInWorkflow,
         DomainError.DueDateImmutableForAssignee => L.ErrorDueDateImmutableForAssignee,

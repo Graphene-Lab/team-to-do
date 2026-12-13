@@ -137,7 +137,7 @@ internal static partial class Cases
         {
             using var h = Harness.Create();
             var error = Throws<DomainException>(() => h.A.SetDisplayName(" "));
-            Assert(error.Error == DomainError.TitleRequired, error.Error.ToString());
+            Assert(error.Error == DomainError.DisplayNameRequired, error.Error.ToString());
         });
 
         // ------------------------------------------------------------ multi assignee

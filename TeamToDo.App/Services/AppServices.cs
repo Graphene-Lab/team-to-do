@@ -34,6 +34,9 @@ public sealed class AppServices
 
     public bool IsConfigured => _identity != null;
 
+    /// <summary>True when the device already has an identity: the first screen is the application, not the setup.</summary>
+    public bool HasIdentity => _identity != null || Service.State.Me != null;
+
     public bool IsConnected => _identity?.IsConnected == true;
 
     public string UserId => _identity?.UserId;
@@ -97,15 +100,13 @@ public sealed class AppServices
         try
         {
             var passphrase = await ReadPassphraseAsync();
-            var name = Service.State.Me?.DisplayName;
             if (string.IsNullOrWhiteSpace(passphrase))
             {
-                // First start: the passphrase and the key pair are generated immediately.
-                await ConnectAsync(Service.State.Settings.EntryPoint, null, name);
+                // First start: the identity is created only when the user has given a name.
                 return;
             }
 
-            await ConnectAsync(Service.State.Settings.EntryPoint, passphrase, name);
+            await ConnectAsync(Service.State.Settings.EntryPoint, passphrase, Service.State.Me?.DisplayName);
         }
         catch (Exception exception)
         {
@@ -250,6 +251,21 @@ public sealed class AppServices
     }
 
     public void SetLanguage(Language language) => Service.SetLanguage(language);
+
+    /// <summary>Name proposed by the operating system, or null when the platform does not expose it.</summary>
+    public static string SuggestedDisplayName()
+    {
+        try
+        {
+            if (DeviceInfo.Platform == DevicePlatform.Android || DeviceInfo.Platform == DevicePlatform.iOS)
+                return null;
+            return DisplayNames.Suggest(Environment.UserName);
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
 
     /// <summary>Changes the display name shown to the other members.</summary>
     public void SetDisplayName(string name)

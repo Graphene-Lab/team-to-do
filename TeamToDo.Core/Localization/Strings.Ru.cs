@@ -258,6 +258,7 @@ internal static class StringsRu
         [L.Warning] = "Предупреждение",
         [L.ErrorInvalidTransition] = "Операция недопустима в текущем состоянии",
         [L.ErrorTitleRequired] = "Заголовок обязателен",
+        [L.ErrorDisplayNameRequired] = "Отображаемое имя обязательно",
         [L.ErrorDueDateRequiredInWorkflow] = "В режиме рабочего процесса срок обязателен",
         [L.ErrorAssigneeRequiredInWorkflow] = "Нужен хотя бы один исполнитель",
         [L.ErrorDueDateImmutableForAssignee] = "Исполнитель не может изменить срок",

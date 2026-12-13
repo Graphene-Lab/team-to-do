@@ -16,7 +16,8 @@ Español, Deutsch, Русский
 - **No Google, no Firebase, no external push.** The only network dependency is your router
   (`server.tc0.it` by default, configurable). Notifications are in-app and, for the closed app, by email
   through your own SMTP server.
-- **The identity is yours.** On the first start the app generates a secp256k1 key pair and a twelve-word
+- **The identity is yours.** On the first start the app asks for a display name, proposed from the
+  operating system account, and then generates a secp256k1 key pair and a twelve-word
   passphrase. The passphrase regenerates the same identity on another device; no account, no directory,
   no recovery service.
 - **End-to-end encryption.** Messages travel inside the encrypted channel of `EncryptedMessaging` and are
