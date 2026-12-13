@@ -48,9 +48,10 @@ internal static partial class Cases
         {
             using var h = Three(out var team);
             var list = h.A.CreateList(team.TeamId, "Lista");
-            h.Wait(() => h.C.Lists(team.TeamId).Count == 1, "lista");
+            h.Wait(() => h.B.Lists(team.TeamId).Count == 1, "lista");
             h.A.UpdateTeam(team.TeamId, team.Name, team.Mode, team.Color, new TeamPolicy { MembersCanCreateTask = false });
-            h.Wait(() => !h.C.Teams().First(x => x.TeamId == team.TeamId).Policy.MembersCanCreateTask, "policy");
+            // The check runs on B, so the policy must have reached B, not only C.
+            h.Wait(() => !h.B.Teams().First(x => x.TeamId == team.TeamId).Policy.MembersCanCreateTask, "policy");
             var error = Throws<DomainException>(() => h.B.CreateTask(team.TeamId, list.ListId, "Non permesso"));
             Assert(error.Error == DomainError.Forbidden, error.Error.ToString());
         });
@@ -138,6 +139,27 @@ internal static partial class Cases
             using var h = Harness.Create();
             var error = Throws<DomainException>(() => h.A.SetDisplayName(" "));
             Assert(error.Error == DomainError.DisplayNameRequired, error.Error.ToString());
+        });
+
+        yield return new("D03", "Identità", "Il codice del contatto letto dal QR aggiunge il contatto", () =>
+        {
+            using var h = Harness.Create();
+            // The QR code of the profile page encodes exactly this string.
+            var code = ContactCard.Create(h.B.MeId, "Bruno", h.B.State.Me.PublicKey);
+            Assert(code.StartsWith(ContactCard.Prefix, StringComparison.Ordinal), "prefisso");
+
+            h.A.AddContact(ContactCard.Parse(code));
+            var contact = h.A.Contacts().FirstOrDefault(x => x.UserId == h.B.MeId);
+            Assert(contact != null, "contatto assente");
+            Assert(contact.PublicKey == h.B.State.Me.PublicKey, "chiave pubblica");
+            Assert(contact.DisplayName == "Bruno", "nome");
+
+            // The scanner may hand back the payload without the prefix.
+            var bare = code[ContactCard.Prefix.Length..];
+            Assert(ContactCard.Parse(bare).UserId == h.B.MeId, "senza prefisso");
+
+            var rejected = Throws<DomainException>(() => ContactCard.Parse("non-un-codice"));
+            Assert(rejected.Error == DomainError.InvalidInvite, rejected.Error.ToString());
         });
 
         // ------------------------------------------------------------ multi assignee

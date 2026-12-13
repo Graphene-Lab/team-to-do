@@ -61,7 +61,12 @@ internal sealed class Harness : IDisposable
             peer.ProcessPending();
     }
 
-    public void Wait(Func<bool> condition, string description, int timeoutMilliseconds = 5000)
+    /// <summary>
+    /// Pumps the queues until the condition holds. The wait is wall-clock: 20 s keeps the check
+    /// meaningful on a machine under load (measured 2026-12-13: with 5 s, 1 to 3 random cases failed per
+    /// run while the CPU was between 80% and 100%), and a real hang still fails.
+    /// </summary>
+    public void Wait(Func<bool> condition, string description, int timeoutMilliseconds = 20000)
     {
         var watch = Stopwatch.StartNew();
         while (watch.ElapsedMilliseconds < timeoutMilliseconds)

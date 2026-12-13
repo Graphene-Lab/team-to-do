@@ -218,7 +218,7 @@ public sealed class ProfilePage : PageBase
 
     private async Task AddContactAsync()
     {
-        var code = await Prompt(T.Get(L.AddContact), T.Get(L.ContactCode), T.Get(L.Save), T.Get(L.Cancel));
+        var code = await ReadContactCodeAsync();
         if (string.IsNullOrWhiteSpace(code))
             return;
 
@@ -232,6 +232,25 @@ public sealed class ProfilePage : PageBase
         {
             await Alert(T.GetError(exception));
         }
+    }
+
+    /// <summary>
+    /// Asks how to read the contact code: with the camera, where the platform has a handler, or by
+    /// pasting the text.
+    /// </summary>
+    private async Task<string> ReadContactCodeAsync()
+    {
+        if (!ScanPage.IsSupported)
+            return await Prompt(T.Get(L.AddContact), T.Get(L.ContactCode), T.Get(L.Save), T.Get(L.Cancel));
+
+        var scan = T.Get(L.ScanQr);
+        var paste = T.Get(L.PasteCode);
+        var choice = await Choose(T.Get(L.AddContact), T.Get(L.Cancel), null, scan, paste);
+        if (choice == scan)
+            return await ScanPage.ScanAsync(Navigation);
+        if (choice == paste)
+            return await Prompt(T.Get(L.AddContact), T.Get(L.ContactCode), T.Get(L.Save), T.Get(L.Cancel));
+        return null;
     }
 
     private View LanguageCard()

@@ -19,5 +19,7 @@
 	</array>
 	<key>XSAppIconAssets</key>
 	<string>Assets.xcassets/appicon.appiconset</string>
+	<key>NSCameraUsageDescription</key>
+	<string>The camera reads the QR code of a contact card to add that person to your contacts.</string>
 </dict>
 </plist>

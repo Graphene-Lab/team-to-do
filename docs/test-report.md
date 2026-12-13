@@ -1,8 +1,8 @@
 # Report dei test — Team To Do
 
-- Data: 2026-12-13 12:45:08
+- Data: 2026-12-13 13:29:25
 - Ambiente: Microsoft Windows NT 10.0.26300.0 · .NET 10.0.16
-- Controlli: 122 · passati 122 · falliti 0
+- Controlli: 123 · passati 123 · falliti 0
 - Esito: **superato**
 
 | ID | Area | Cosa si verifica | Esito | Dettaglio |
@@ -93,6 +93,7 @@
 | P10 | Permessi | L'assegnatario non approva il proprio lavoro | ✅ |  |
 | D01 | Identità | Il nome visualizzato si propaga ai membri | ✅ |  |
 | D02 | Identità | Un nome visualizzato vuoto è rifiutato | ✅ |  |
+| D03 | Identità | Il codice del contatto letto dal QR aggiunge il contatto | ✅ |  |
 | M01 | Multi assegnatario | Il task è attivo alla prima accettazione | ✅ |  |
 | M02 | Multi assegnatario | L'approvazione arriva solo quando tutti completano | ✅ |  |
 | M04 | Multi assegnatario | Chi ha accettato completa senza attendere gli altri | ✅ |  |

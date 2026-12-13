@@ -100,6 +100,7 @@ Il comando rigenera questo piano e il file `test-report.md` con l'esito.
 | P10 | Permessi | L'assegnatario non approva il proprio lavoro |
 | D01 | Identità | Il nome visualizzato si propaga ai membri |
 | D02 | Identità | Un nome visualizzato vuoto è rifiutato |
+| D03 | Identità | Il codice del contatto letto dal QR aggiunge il contatto |
 | M01 | Multi assegnatario | Il task è attivo alla prima accettazione |
 | M02 | Multi assegnatario | L'approvazione arriva solo quando tutti completano |
 | M04 | Multi assegnatario | Chi ha accettato completa senza attendere gli altri |

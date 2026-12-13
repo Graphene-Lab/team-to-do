@@ -52,6 +52,7 @@ TeamToDo.Scenarios ──► TeamToDo.Core
 | `Microsoft.Maui.Controls` | 11.0.10 | net11.0-* | The user interface |
 | `Plugin.Maui.Calendar` | 4.0.0 | net11.0-* | `CalendarView` (month and week view) and `DayEventCollection`, used by `CalendarPage` |
 | `QRCoder` | 1.6.0 | net11.0-* | PNG QR code of the contact card (`PngByteQRCode`, ECC level Q) |
+| `ZXing.Net.Maui.Controls` | 0.10.4 | net11.0-* | Camera barcode reader of `ScanPage`; the decoding is `ZXing.Net` (pure C#), so no ML Kit and no Google service. Live scanning exists on Android, iOS and Mac Catalyst only |
 | `System.Net.Mail` (BCL) | — | net10.0 | The SMTP client of the email notification channel |
 
 What the application deliberately does **not** use: Google services, Firebase, FCM/APNs SDKs, a cloud
@@ -295,7 +296,7 @@ commands.
 | `PageBase` | Base class: rebuilds the content on `Changed`, shows `ErrorRaised` as an alert, `Guard` converts a `DomainException` into a localised alert |
 | `Ui`, `Widgets` | Factories for labels, buttons, cards, rows, task cards — the pages stay declarative |
 | `Services/AppServices` | Composition root: data directory, instance id, service, identity, connection, periodic timer, passphrase and SMTP secrets, delete-data |
-| `Pages/*` | `TasksPage`, `TeamsPage`, `InboxPage`, `AlertsPage`, `ProfilePage` (tabs); `TeamPage`, `ListPage`, `TaskPage`, `NewTaskPage`, `CalendarPage`, `ProjectPage`, `ReportsPage`, `ReputationPage`, `SetupPage` |
+| `Pages/*` | `TasksPage`, `TeamsPage`, `InboxPage`, `AlertsPage`, `ProfilePage` (tabs); `TeamPage`, `ListPage`, `TaskPage`, `NewTaskPage`, `CalendarPage`, `ProjectPage`, `ReportsPage`, `ReputationPage`, `ScanPage`, `SetupPage` |
 
 Two rules of this layer:
 
@@ -311,6 +312,14 @@ Threading: the service raises events on the caller thread, `AppServices` marshal
 The calendar is a *view* of the tasks: `CalendarData` computes the first and last day of a task
 (multi-day periods appear on every day), `DayEventCollection` feeds `Plugin.Maui.Calendar`, and
 `CalendarExport` produces the `.ics` file (`DTSTART` = start or due, `DTEND` = due or +30 minutes).
+
+**Contacts by QR code.** `ProfilePage` renders the contact card — `ContactCard.Create` produces
+`ttd://contact/<base64url(JSON)>` — as a QR with `QRCoder`; `ScanPage` opens the camera through
+`ZXing.Net.Maui.Controls`, decodes the first QR code and returns that same string, which
+`ContactCard.Parse` validates before `AddContact` stores the key. The choice between camera and clipboard
+is offered only where the platform has a camera handler (`ScanPage.IsSupported`); on Windows the code is
+pasted. Camera permission is requested with `Permissions.RequestAsync<Permissions.Camera>()`, and the
+manifest/plist entries (`android.permission.CAMERA`, `NSCameraUsageDescription`) must stay in place.
 
 ## 10. Localisation — `TeamToDo.Core/Localization`
 
@@ -403,6 +412,7 @@ localisation check fails if a dictionary misses the key.
 | Both users must be online | The production router forwards only to connected recipients and does not deliver spooled packets (measured: still undelivered after 200 s) | A command to an offline member is lost after three attempts; the snapshot on the next join restores the data |
 | No OS push notification | Would need APNs (Apple service) and a background service on Android/Windows; Firebase is excluded by the project rules | The closed app notifies by email; the `Push` channel is recorded but not delivered |
 | No in-app audio recording | Needs a platform recorder on four targets | The voice note is picked from the system file picker |
+| No live camera scan on Windows | `ZXing.Net.Maui` registers a camera handler only on Android, iOS and Mac Catalyst | On Windows the contact code is pasted; the same code is read by `ContactCard.Parse` |
 | No embedded speech recognition | Needs platform services on four targets | Dictation of the system keyboard feeds `SpeechTaskParser` |
 | The state file is plain JSON | Simplicity and inspectability | Attachments and voice notes are base64 inside it; anyone with access to the device storage reads them. The passphrase and the SMTP password are outside the file |
 | One identity, one storage | `EncryptedMessaging` keeps a storage per instance id | Two instances of the same identity on one machine need different `instanceId` values, otherwise they share the same encrypted storage |

@@ -210,6 +210,10 @@ public static class L
     public const string KnownContacts = "KnownContacts";
     public const string ContactAdded = "ContactAdded";
     public const string InvalidContact = "InvalidContact";
+    public const string ScanQr = "ScanQr";
+    public const string PasteCode = "PasteCode";
+    public const string ScanHint = "ScanHint";
+    public const string CameraUnavailable = "CameraUnavailable";
     public const string AddToCalendar = "AddToCalendar";
     public const string ExportCalendar = "ExportCalendar";
     public const string Calendar = "Calendar";

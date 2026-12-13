@@ -1,5 +1,6 @@
 using TeamToDo.App.Pages;
 using TeamToDo.App.Services;
+using ZXing.Net.Maui.Controls;
 
 namespace TeamToDo.App;
 
@@ -8,7 +9,8 @@ public static class MauiProgram
     public static MauiApp CreateMauiApp()
     {
         var builder = MauiApp.CreateBuilder();
-        builder.UseMauiApp<App>();
+        // Registers the camera barcode reader used to add a contact from its QR code.
+        builder.UseMauiApp<App>().UseBarcodeReader();
         return builder.Build();
     }
 }
