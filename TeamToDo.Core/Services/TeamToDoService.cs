@@ -151,6 +151,7 @@ public sealed partial class TeamToDoService : IDisposable
             IsAssignee = task.Assignments.Any(x => x.UserId == MeId && x.State != AssignmentState.Rejected),
             IsListCreator = FindList(task.ListId)?.CreatedBy == MeId,
             HasTaskAccess = membership?.Status == MembershipStatus.Active,
+            EmployeeMode = State.Settings?.Mode == UserMode.Employee,
             Policy = PolicyFor(task.TeamId)
         };
     }
@@ -163,6 +164,7 @@ public sealed partial class TeamToDoService : IDisposable
             UserId = MeId,
             Role = membership?.Role ?? TeamRole.Member,
             HasTaskAccess = membership?.Status == MembershipStatus.Active,
+            EmployeeMode = State.Settings?.Mode == UserMode.Employee,
             Policy = team.Policy ?? new TeamPolicy()
         };
     }
@@ -332,6 +334,9 @@ public sealed partial class TeamToDoService : IDisposable
             case Command.MembershipRemoved:
                 ApplyMembershipChanged(envelope.PayloadAs<MembershipChangedPayload>(), envelope);
                 break;
+            case Command.ProjectUpsert:
+                ApplyProjectUpsert(envelope.PayloadAs<Project>(), envelope);
+                break;
             case Command.ListUpsert:
                 ApplyListUpsert(envelope.PayloadAs<TaskList>(), envelope);
                 break;
@@ -451,6 +456,7 @@ public sealed partial class TeamToDoService : IDisposable
         State.Me = null;
         State.Teams.Clear();
         State.Memberships.Clear();
+        State.Projects.Clear();
         State.Lists.Clear();
         State.Tasks.Clear();
         State.Templates.Clear();

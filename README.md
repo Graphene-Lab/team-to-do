@@ -29,11 +29,21 @@ Español, Deutsch, Русский
 ## Features
 
 - Two team modes: **Simple** (direct assignment) and **Workflow** (inbox, acceptance, approval, rework).
+- **Projects** with code, manager, status, period and progress; lists and tasks belong to a project.
 - Teams with roles, invite link (also as QR), lists with drag-and-drop order, task templates.
-- Tasks with due date and time, start visibility, priority, multi-assignee state ("3 of 5 completed"),
-  mandatory checklist, comments with mentions, attachments, voice notes, stopwatch, multiple reminders.
-- **Internal calendar** with month and week views: tasks coloured by team, the agenda of the selected day,
-  and a tap to open the task. It is a view of "My Tasks", not a separate event store.
+- Tasks with due date and time, **optional start date** (a multi-day period appears on every day of the
+  calendar and in the `.ics` export), start visibility, priority, estimated minutes, multi-assignee state
+  ("3 of 5 completed"), mandatory checklist, comments with mentions, attachments, voice notes, stopwatch,
+  multiple reminders.
+- **Recurring tasks**: daily, weekly or monthly with an interval and an end date; the next occurrence is
+  created when the current one is completed.
+- **Internal calendar** with month and week views: my tasks or the whole team, tasks coloured by team, the
+  agenda of the selected day, and a tap to open the task. It is a view of the tasks, not a separate store.
+- **Reports**: progress, estimated and actual minutes per project; open, completed, overdue, on time and
+  late tasks per member.
+- **Employee mode** with a PIN: the device only executes the assignments it receives — creating or
+  assigning tasks, lists, projects, broadcasts and Thank You points are disabled until the PIN unlocks
+  the boss mode.
 - Transfer of a task to another member, rework counter and escalation after three reworks.
 - **Thank You points** 1–5 with the reputation flower (withered, neutral, blooming), daily total for the
   assignee, detail reserved to the owner/admin.
@@ -45,7 +55,7 @@ Español, Deutsch, Русский
 ```
 TeamToDo.Core        domain, state machine, permissions, protocol, identity, localisation
 TeamToDo.App         .NET MAUI (Windows, Android, iOS, Mac Catalyst)
-TeamToDo.Scenarios   110 checks with three users
+TeamToDo.Scenarios   122 checks with three users
 TeamToDo.SelfCheck   31 checks of the specification
 ```
 

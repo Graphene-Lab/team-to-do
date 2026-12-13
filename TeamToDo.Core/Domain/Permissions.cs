@@ -9,6 +9,7 @@ public sealed class TeamPolicy
     public bool AssigneeCanChangeDueDateSimple { get; set; } = true;
     public bool AssigneeCanTransfer { get; set; }
     public bool AssigneeCanCreateSubtask { get; set; } = true;
+    public bool MembersCanCreateProject { get; set; } = true;
     public bool ReputationVisibleToTeam { get; set; } = true;
     /// <summary>When true a rejection returns the task to the requester even if other assignees remain.</summary>
     public bool ReturnToRequesterOnRejection { get; set; }
@@ -26,6 +27,8 @@ public sealed class ActorContext
     public bool AssigneeHasDelegation { get; set; }
     public bool TemplateIsShared { get; set; }
     public bool IsTemplateCreator { get; set; }
+    /// <summary>True when the device is in employee mode: the app only executes what the boss assigns.</summary>
+    public bool EmployeeMode { get; set; }
     public TeamPolicy Policy { get; set; } = new();
 
     public bool IsOwnerOrAdmin => Role is TeamRole.Owner or TeamRole.Admin;
@@ -50,10 +53,31 @@ public readonly struct PermissionResult
 /// <summary>The permission matrix of specification §5, encoded as executable rules.</summary>
 public static class PermissionMatrix
 {
+    /// <summary>Actions reserved to the boss: in employee mode the app only executes assignments.</summary>
+    private static readonly HashSet<TeamAction> BlockedInEmployeeMode = new()
+    {
+        TeamAction.CreateTeam,
+        TeamAction.InviteMembers,
+        TeamAction.RemoveMembers,
+        TeamAction.SendBroadcast,
+        TeamAction.CreateList,
+        TeamAction.ArchiveList,
+        TeamAction.CreateTask,
+        TeamAction.AssignTask,
+        TeamAction.TransferTask,
+        TeamAction.ChangeDueDateWorkflow,
+        TeamAction.CreateReminder,
+        TeamAction.AssignThankYouPoint,
+        TeamAction.UseTemplate
+    };
+
     public static PermissionResult Check(TeamAction action, ActorContext actor)
     {
         if (actor == null)
             return PermissionResult.No(nameof(ActorContext));
+
+        if (actor.EmployeeMode && BlockedInEmployeeMode.Contains(action))
+            return PermissionResult.No("employee-mode");
 
         switch (action)
         {

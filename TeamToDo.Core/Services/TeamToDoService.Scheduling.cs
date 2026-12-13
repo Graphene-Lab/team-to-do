@@ -70,6 +70,17 @@ public sealed partial class TeamToDoService
             .OrderBy(x => x.DueAt).ToList();
     }
 
+    /// <summary>Every visible task of a team, used by the team view of the calendar.</summary>
+    public IReadOnlyList<TaskItem> TeamTasks(string teamId)
+    {
+        var membership = Me(teamId);
+        if (membership == null || membership.Status != MembershipStatus.Active)
+            return Array.Empty<TaskItem>();
+        var now = _clock();
+        return State.Tasks.Where(x => x.TeamId == teamId && TaskRules.IsVisible(x, now))
+            .OrderBy(x => x.DueAt ?? x.StartAt ?? DateTime.MaxValue).ToList();
+    }
+
     /// <summary>"My Tasks" view with the filters of specification §7.6.</summary>
     public IReadOnlyList<TaskItem> FilterMyTasks(string teamId = null, TaskState? state = null,
         TaskPriority? priority = null, string search = null)

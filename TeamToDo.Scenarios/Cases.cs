@@ -11,7 +11,7 @@ internal sealed record Case(string Id, string Area, string Title, Action Run);
 /// <summary>Scenarios with three users who exchange tasks and team work.</summary>
 internal static partial class Cases
 {
-    public static IEnumerable<Case> All() => Base().Concat(MoreAll());
+    public static IEnumerable<Case> All() => Base().Concat(MoreAll()).Concat(PlanningAll());
 
     private static IEnumerable<Case> Base()
     {

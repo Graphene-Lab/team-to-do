@@ -15,6 +15,7 @@ public sealed class CalendarPage : PageBase
 {
     private DateTime _selected = DateTime.Today;
     private bool _week;
+    private int _scope;
     private VerticalStackLayout _agenda;
 
     public CalendarPage()
@@ -62,29 +63,60 @@ public sealed class CalendarPage : PageBase
                 Rebuild();
             }, _week)), 1, 0);
 
+        var teams = App.Service.Teams().ToList();
+        if (_scope > teams.Count)
+            _scope = 0;
+        var scopePicker = Ui.Picker(
+            new[] { T.Get(L.MyTasks) }.Concat(teams.Select(team => team.Name)), _scope, index =>
+            {
+                _scope = index;
+                Rebuild();
+            });
+
         _agenda = new VerticalStackLayout { Spacing = 8 };
         RefreshAgenda();
 
-        return Scroll(header, calendar, _agenda);
+        return Scroll(header, scopePicker, calendar, _agenda);
     }
 
-    private IEnumerable<TaskItem> CalendarTasks() =>
-        App.Service.MyTasks().Where(task => task.State is not (TaskState.Archived or TaskState.Cancelled));
+    /// <summary>Tasks of the selected scope: my tasks, or every task of a team.</summary>
+    private IEnumerable<TaskItem> CalendarTasks()
+    {
+        var teams = App.Service.Teams().ToList();
+        var tasks = _scope > 0 && _scope <= teams.Count
+            ? App.Service.TeamTasks(teams[_scope - 1].TeamId)
+            : App.Service.MyTasks();
+        return tasks.Where(task => task.State is not (TaskState.Archived or TaskState.Cancelled));
+    }
 
     private EventCollection BuildEvents()
     {
-        var events = new EventCollection();
-        foreach (var group in CalendarTasks().Where(task => task.DueAt != null)
-                     .GroupBy(task => task.DueAt.Value.ToLocalTime().Date))
+        var byDay = new Dictionary<DateTime, DayEventCollection<CalendarEvent>>();
+        foreach (var task in CalendarTasks().Where(task => task.DueAt != null || task.StartAt != null))
         {
-            var day = new DayEventCollection<CalendarEvent>(group.Select(task => new CalendarEvent
+            var last = CalendarData.LastDay(task);
+            for (var day = CalendarData.FirstDay(task); day <= last; day = day.AddDays(1))
             {
-                Name = task.Title,
-                TaskId = task.TaskId,
-                Color = Ui.ParseColor(CalendarData.TeamColour(task, App.Service.TeamOf(task)))
-            }));
-            day.Colors = day.Select(item => item.Color).Take(5).ToList();
-            events.Add(group.Key, day);
+                if (!byDay.TryGetValue(day, out var dayEvents))
+                {
+                    dayEvents = new DayEventCollection<CalendarEvent>();
+                    byDay.Add(day, dayEvents);
+                }
+
+                dayEvents.Add(new CalendarEvent
+                {
+                    Name = task.Title,
+                    TaskId = task.TaskId,
+                    Color = Ui.ParseColor(CalendarData.TeamColour(task, App.Service.TeamOf(task)))
+                });
+            }
+        }
+
+        var events = new EventCollection();
+        foreach (var pair in byDay)
+        {
+            pair.Value.Colors = pair.Value.Select(item => item.Color).Take(5).ToList();
+            events.Add(pair.Key, pair.Value);
         }
 
         return events;

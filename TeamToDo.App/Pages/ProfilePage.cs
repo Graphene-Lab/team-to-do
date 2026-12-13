@@ -160,6 +160,7 @@ public sealed class ProfilePage : PageBase
             identityActions,
             ContactCardView(),
             LanguageCard(),
+            ModeCard(),
             channels,
             behaviour,
             about);
@@ -241,6 +242,77 @@ public sealed class ProfilePage : PageBase
             });
         });
         return Ui.Card(Ui.Label(T.Get(L.Language), 17, true), picker);
+    }
+
+    private View ModeCard()
+    {
+        var employee = App.Service.Mode == UserMode.Employee;
+        var pin = Ui.Entry(T.Get(L.SetPin), null, true);
+        var exitPin = Ui.Entry(T.Get(L.EnterPin), null, true);
+
+        var children = new List<View>
+        {
+            Ui.Label(T.Get(L.DeviceMode), 17, true),
+            Ui.Label(employee ? T.Get(L.EmployeeMode) : T.Get(L.BossMode), 15, true, Ui.Primary),
+            Ui.Label(T.Get(L.EmployeeModeHint), 12, false, Ui.Muted)
+        };
+        if (employee)
+        {
+            children.Add(Ui.Caption(T.Get(L.EnterPin)));
+            children.Add(exitPin);
+            children.Add(Ui.Button(T.Get(L.BossMode), () => _ = ExitEmployeeModeAsync(exitPin), false));
+        }
+        else
+        {
+            children.Add(Ui.Caption(T.Get(L.SetPin)));
+            children.Add(pin);
+            children.Add(Ui.Row(
+                Ui.Button(T.Get(L.Save), () => _ = SavePinAsync(pin), false),
+                Ui.Button(T.Get(L.EmployeeMode), () => _ = EnterEmployeeModeAsync(), false)));
+        }
+
+        return Ui.Card(children.ToArray());
+    }
+
+    private async Task SavePinAsync(Entry pin)
+    {
+        try
+        {
+            App.Service.SetPin(pin.Text);
+            await Alert(T.Get(L.PinSet));
+            Rebuild();
+        }
+        catch (DomainException exception)
+        {
+            await Alert(T.GetError(exception));
+        }
+    }
+
+    private async Task EnterEmployeeModeAsync()
+    {
+        try
+        {
+            App.Service.SetMode(UserMode.Employee);
+            Rebuild();
+        }
+        catch (DomainException exception)
+        {
+            await Alert(T.GetError(exception));
+        }
+    }
+
+    private async Task ExitEmployeeModeAsync(Entry pin)
+    {
+        try
+        {
+            App.Service.ExitEmployeeMode(pin.Text);
+            await Alert(T.Get(L.BossMode));
+            Rebuild();
+        }
+        catch (DomainException exception)
+        {
+            await Alert(T.GetError(exception));
+        }
     }
 
     private View CadencePicker()

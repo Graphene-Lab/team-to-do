@@ -11,18 +11,25 @@ public sealed partial class TeamToDoService
         State.Lists.Where(x => x.TeamId == teamId && (includeArchived || !x.Archived))
             .OrderBy(x => x.OrderIndex).ThenBy(x => x.Name).ToList();
 
-    /// <summary>Creates a list (specification §7.2).</summary>
-    public TaskList CreateList(string teamId, string name, string description = null)
+    /// <summary>Creates a list, optionally inside a project (specification §7.2).</summary>
+    public TaskList CreateList(string teamId, string name, string description = null, string projectId = null)
     {
         EnsureActiveMember(teamId);
         var team = FindTeam(teamId) ?? throw new DomainException(DomainError.NotFound);
         PermissionMatrix.Ensure(TeamAction.CreateList, ActorFor(team));
         if (string.IsNullOrWhiteSpace(name))
             throw new DomainException(DomainError.TitleRequired);
+        if (!string.IsNullOrWhiteSpace(projectId))
+        {
+            var project = Project(projectId);
+            if (project == null || project.TeamId != teamId)
+                throw new DomainException(DomainError.NotFound);
+        }
 
         var list = new TaskList
         {
             TeamId = teamId,
+            ProjectId = projectId,
             Name = name.Trim(),
             Description = description,
             CreatedBy = MeId,
@@ -94,6 +101,7 @@ public sealed partial class TeamToDoService
 
         existing.Name = list.Name;
         existing.Description = list.Description;
+        existing.ProjectId = list.ProjectId;
         existing.Archived = list.Archived;
         existing.OrderIndex = list.OrderIndex;
         existing.UpdatedUtc = list.UpdatedUtc;

@@ -144,6 +144,9 @@ public sealed class Localizer
         DomainError.TaskNotAccessible => L.ErrorTaskNotAccessible,
         DomainError.InvalidPassphrase => L.InvalidPassphrase,
         DomainError.AlreadyScored => L.ErrorAlreadyScored,
+        DomainError.InvalidPeriod => L.ErrorInvalidPeriod,
+        DomainError.PinRequired => L.PinRequired,
+        DomainError.WrongPin => L.WrongPin,
         _ => L.Error
     };
 

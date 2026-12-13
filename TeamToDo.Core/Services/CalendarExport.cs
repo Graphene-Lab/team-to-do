@@ -23,8 +23,10 @@ public static class CalendarExport
         {
             if (task?.DueAt == null)
                 continue;
-            var start = task.DueAt.Value.ToUniversalTime();
-            var end = start.AddMinutes(30);
+            var start = (task.StartAt ?? task.DueAt.Value).ToUniversalTime();
+            var end = task.DueAt.Value.ToUniversalTime();
+            if (end <= start)
+                end = start.AddMinutes(30);
             text.AppendLine("BEGIN:VEVENT");
             text.AppendLine("UID:" + task.TaskId + "@team-to-do");
             text.AppendLine("DTSTAMP:" + DateTime.UtcNow.ToString("yyyyMMdd'T'HHmmss'Z'"));

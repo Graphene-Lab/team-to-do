@@ -1,8 +1,8 @@
 # Report dei test — Team To Do
 
-- Data: 2026-12-12 20:41:10
+- Data: 2026-12-13 01:00:30
 - Ambiente: Microsoft Windows NT 10.0.26300.0 · .NET 10.0.16
-- Controlli: 110 · passati 110 · falliti 0
+- Controlli: 122 · passati 122 · falliti 0
 - Esito: **superato**
 
 | ID | Area | Cosa si verifica | Esito | Dettaglio |
@@ -93,8 +93,9 @@
 | P10 | Permessi | L'assegnatario non approva il proprio lavoro | ✅ |  |
 | D01 | Identità | Il nome visualizzato si propaga ai membri | ✅ |  |
 | D02 | Identità | Un nome visualizzato vuoto è rifiutato | ✅ |  |
-| M01 | Multi assegnatario | Il task è accettato solo quando tutti accettano | ✅ |  |
+| M01 | Multi assegnatario | Il task è attivo alla prima accettazione | ✅ |  |
 | M02 | Multi assegnatario | L'approvazione arriva solo quando tutti completano | ✅ |  |
+| M04 | Multi assegnatario | Chi ha accettato completa senza attendere gli altri | ✅ |  |
 | M03 | Multi assegnatario | Dopo un rifiuto il richiedente riassegna | ✅ |  |
 | S01 | Visibilità | Il task non è visibile prima della data di inizio | ✅ |  |
 | S02 | Visibilità | Descrizione e priorità si propagano | ✅ |  |
@@ -103,6 +104,8 @@
 | N08 | Notifiche | Con le notifiche in-app spente lo storico resta vuoto | ✅ |  |
 | N09 | Notifiche | Il testo della notifica è formattato con gli argomenti | ✅ |  |
 | CAL01 | Calendario | L'export .ics contiene l'evento e ignora i task senza scadenza | ✅ |  |
+| CAL02 | Calendario | I task sono raggruppati per giorno e colorati per team | ✅ |  |
+| CAL03 | Calendario | Un task non visibile prima della data di inizio non compare | ✅ |  |
 | SP01 | Creazione vocale | Il parser riconosce le sei lingue | ✅ |  |
 | SEC01 | Sicurezza | Un'approvazione remota fuori stato è rifiutata | ✅ |  |
 | SEC02 | Sicurezza | Un trasferimento remoto da un estraneo è rifiutato | ✅ |  |
@@ -117,6 +120,15 @@
 | T13 | Team | La rimozione annulla il task senza altri assegnatari | ✅ |  |
 | TB05 | Template e broadcast | Un template privato non si usa né si esporta | ✅ |  |
 | C06 | Collaborazione | Il cronometro somma più sessioni | ✅ |  |
+| PR01 | Progetti | Il progetto si propaga e il report conta le sue attività | ✅ |  |
+| PR02 | Progetti | Un progetto senza permesso non si crea | ✅ |  |
+| PR03 | Periodo | Un task multi-giorno occupa tutti i giorni del periodo | ✅ |  |
+| PR04 | Periodo | L'inizio dopo la scadenza è rifiutato | ✅ |  |
+| PR05 | Calendario | La vista team mostra i task di tutti i membri | ✅ |  |
+| PR06 | Ricorrenza | Il task ricorrente genera la scadenza successiva | ✅ |  |
+| PR07 | Ricorrenza | La serie si ferma alla data finale | ✅ |  |
+| PR08 | Modalità impiegato | Senza PIN non si entra in modalità impiegato | ✅ |  |
+| PR09 | Modalità impiegato | In modalità impiegato non si assegnano task e si esce solo col PIN | ✅ |  |
 
 ## Note
 

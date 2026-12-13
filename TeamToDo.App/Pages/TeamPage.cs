@@ -107,6 +107,24 @@ public sealed class TeamPage : PageBase
             lists,
             Ui.Button(T.Get(L.NewList), () => _ = NewListAsync(), false));
 
+        var projects = new VerticalStackLayout { Spacing = 6 };
+        foreach (var project in App.Service.Projects(_teamId))
+        {
+            var projectId = project.ProjectId;
+            var title = Ui.Label(project.Name + " · " + ProjectPage.StatusName(project.Status), 15, true);
+            var tap = new TapGestureRecognizer();
+            tap.Tapped += (_, _) => Navigate(new ProjectPage(projectId));
+            title.GestureRecognizers.Add(tap);
+            projects.Children.Add(title);
+        }
+
+        var projectsCard = Ui.Card(
+            Ui.Label(T.Get(L.Projects), 17, true),
+            projects,
+            Ui.Row(
+                Ui.Button(T.Get(L.NewProject), () => _ = NewProjectAsync(), false),
+                Ui.Button(T.Get(L.Reports), () => Navigate(new ReportsPage(_teamId)), false)));
+
         var templates = new VerticalStackLayout { Spacing = 6 };
         foreach (var template in App.Service.Templates(_teamId))
         {
@@ -140,7 +158,7 @@ public sealed class TeamPage : PageBase
             actions.Children.Add(PolicyCard(team.Policy));
         }
 
-        return Scroll(header, invite, membersCard, listsCard, templatesCard, actions);
+        return Scroll(header, invite, membersCard, projectsCard, listsCard, templatesCard, actions);
     }
 
     private View PolicyCard(TeamPolicy policy)
@@ -217,6 +235,15 @@ public sealed class TeamPage : PageBase
         if (string.IsNullOrWhiteSpace(name))
             return;
         if (await Guard(() => App.Service.CreateList(_teamId, name)))
+            Rebuild();
+    }
+
+    private async Task NewProjectAsync()
+    {
+        var name = await Prompt(T.Get(L.NewProject), T.Get(L.Title), T.Get(L.Create), T.Get(L.Cancel));
+        if (string.IsNullOrWhiteSpace(name))
+            return;
+        if (await Guard(() => App.Service.CreateProject(_teamId, name)))
             Rebuild();
     }
 

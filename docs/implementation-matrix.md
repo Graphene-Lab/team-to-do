@@ -194,6 +194,34 @@ reputation). Verified by `§5 permission matrix`.
 | Join accepted only from the joining user | `ApplyTeamJoin` compares the member with the sender |
 | Snapshot accepted only for teams where the sender is a member | `ApplySyncSnapshot` |
 
+## Personnel management round (2026-12-13)
+
+Features added on request of the owner, who uses the application to manage personnel and follow the
+execution of projects.
+
+| Item | Code |
+|---|---|
+| Project entity: code, manager, status (planned/active/on hold/completed/cancelled), period, colour | `Domain/Planning.cs` (`Project`, `ProjectStatus`), `TeamToDoState.Projects`, `TeamToDoService.Projects.cs` |
+| A list belongs to a project | `TaskList.ProjectId`, `CreateList(projectId:)`, `TeamToDoService.Projects.cs` |
+| Project propagated to the team and recovered by a restored device | `Command.ProjectUpsert`, `SyncSnapshotPayload.Projects`, `ApplySyncSnapshot` |
+| Start date of a task, optional, due date alone by default | `TaskItem.StartAt`, `TaskRules.ValidatePeriod`, `ChangeDueDate` keeps the period coherent |
+| Multi-day event in the calendar | `CalendarData.Covers/FirstDay/LastDay/CountByDay`, `CalendarPage` builds an event for every day of the period |
+| Team view in the calendar | `CalendarPage` scope picker, `TeamToDoService.TeamTasks` |
+| `.ics` export of the period | `CalendarExport.BuildIcs` (`DTSTART` = start, `DTEND` = due) |
+| Reports per project and per member | `Services/Reports.cs`, `ProjectReport`, `PeopleReport`, `ProjectPage`, `ReportsPage` |
+| Recurring tasks (daily, weekly, monthly, interval, end date) | `TaskItem.Recurrence*`, `RecurrenceRules.NextDue`, `SpawnRecurrence` on completion, `NewTaskPage` |
+| Employee mode with PIN | `UserMode`, `AppSettings.PinSalt/PinHash`, `PinLock` (PBKDF2-SHA256, 100k), `SetMode`/`SetPin`/`ExitEmployeeMode`, `ActorContext.EmployeeMode` |
+| Actions forbidden in employee mode | `PermissionMatrix.BlockedInEmployeeMode`: team, invite, remove, broadcast, list, archive list, create task, assign, transfer, due date workflow, reminder, Thank You point, template |
+| The employee still executes and reports progress | Accept, start, complete, reopen, comment, attach, voice note and stopwatch remain allowed |
+
+Checks: `TeamToDo.Scenarios` grows to 122 (PR01–PR09), `TeamToDo.SelfCheck` stays at 31.
+
+Visual verification on Windows (UI Automation plus screenshots): the mode card with the PIN guard, the
+projects card of the team page, the project page with its report, the reports page, and the calendar with
+the scope picker and the multi-day dots. Not exercised through the interface in this round: the period and
+recurrence fields of the new task page (covered by PR03, PR04, PR06, PR07) and the switch of the calendar
+to the team scope (covered by PR05).
+
 ## Live test on the production hub (2026-12-12)
 
 Two instances of `TeamToDo.App` were started on Windows with separate data directories and storage

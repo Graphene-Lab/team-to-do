@@ -26,7 +26,10 @@ public enum DomainError
     TaskNotAccessible,
     InvalidPassphrase,
     AlreadyScored,
-    VoiceNoteTooLong
+    VoiceNoteTooLong,
+    InvalidPeriod,
+    PinRequired,
+    WrongPin
 }
 
 /// <summary>Exception raised when a rule of the functional specification is violated.</summary>

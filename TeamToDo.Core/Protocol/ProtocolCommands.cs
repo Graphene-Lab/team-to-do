@@ -23,6 +23,8 @@ public enum Command : ushort
     MembershipChanged = 12,
     /// <summary>Remove a member from a team.</summary>
     MembershipRemoved = 13,
+    /// <summary>Create or update a project.</summary>
+    ProjectUpsert = 14,
 
     /// <summary>Create or update a list.</summary>
     ListUpsert = 20,

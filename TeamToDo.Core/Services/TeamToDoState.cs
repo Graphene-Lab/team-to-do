@@ -7,6 +7,9 @@ public sealed class AppSettings
 {
     public Language Language { get; set; } = Language.En;
     public string EntryPoint { get; set; } = "server.tc0.it";
+    public UserMode Mode { get; set; } = UserMode.Boss;
+    public string PinSalt { get; set; }
+    public string PinHash { get; set; }
     public NotificationPreferences Notifications { get; set; } = new();
     public string SmtpHost { get; set; }
     public int SmtpPort { get; set; } = 587;
@@ -28,6 +31,7 @@ public sealed class TeamToDoState
     public UserProfile Me { get; set; }
     public AppSettings Settings { get; set; } = new();
     public List<Team> Teams { get; set; } = new();
+    public List<Project> Projects { get; set; } = new();
     public List<Membership> Memberships { get; set; } = new();
     public List<TaskList> Lists { get; set; } = new();
     public List<TaskItem> Tasks { get; set; } = new();

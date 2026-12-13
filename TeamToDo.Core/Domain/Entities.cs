@@ -66,6 +66,7 @@ public sealed class TaskList
 {
     public string ListId { get; set; } = Ids.New();
     public string TeamId { get; set; }
+    public string ProjectId { get; set; }
     public string Name { get; set; }
     public string Description { get; set; }
     public string CreatedBy { get; set; }
@@ -85,6 +86,13 @@ public sealed class TaskItem
     public string Description { get; set; }
     public string CreatedBy { get; set; }
     public DateTime? DueAt { get; set; }
+    public DateTime? StartAt { get; set; }
+    public int? EstimatedMinutes { get; set; }
+    public Recurrence Recurrence { get; set; } = Recurrence.None;
+    public int RecurrenceInterval { get; set; } = 1;
+    public DateTime? RecurrenceUntil { get; set; }
+    /// <summary>Occurrence generated when this task was completed, so the series is spawned once.</summary>
+    public string NextTaskId { get; set; }
     public DateTime? StartVisibilityAt { get; set; }
     public TaskPriority Priority { get; set; } = TaskPriority.Medium;
     public TaskState State { get; set; } = TaskState.Created;

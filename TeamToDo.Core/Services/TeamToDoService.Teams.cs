@@ -384,6 +384,7 @@ public sealed partial class TeamToDoService
         var payload = new SyncSnapshotPayload
         {
             Teams = State.Teams.Where(x => x.TeamId == teamId).ToList(),
+            Projects = State.Projects.Where(x => x.TeamId == teamId).ToList(),
             Memberships = State.Memberships.Where(x => x.TeamId == teamId).ToList(),
             Lists = State.Lists.Where(x => x.TeamId == teamId).ToList(),
             Tasks = State.Tasks.Where(x => x.TeamId == teamId).ToList(),
@@ -469,6 +470,9 @@ public sealed partial class TeamToDoService
                 UpsertMembership(membership);
         }
 
+        foreach (var project in payload.Projects ?? new List<Project>())
+            if (IsMember(project.TeamId, sender))
+                ApplyProjectUpsert(project, null);
         foreach (var list in payload.Lists ?? new List<TaskList>())
             if (IsMember(list.TeamId, sender))
                 ApplyListUpsert(list, null);

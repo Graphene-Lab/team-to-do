@@ -50,6 +50,16 @@ public sealed class TaskPage : PageBase
         info.Children.Add(Ui.Caption(T.Get(L.Lists) + ": " + (list?.Name ?? "—")));
         info.Children.Add(Ui.Caption(T.Get(L.Created) + ": " + Ui.Short(task.CreatedUtc)));
         info.Children.Add(Ui.Caption(T.Get(L.DueDate) + ": " + Ui.Short(task.DueAt)));
+        if (task.StartAt != null)
+            info.Children.Add(Ui.Caption(T.Get(L.StartDate) + ": " + Ui.Short(task.StartAt)));
+        if (task.EstimatedMinutes != null)
+            info.Children.Add(Ui.Caption(T.Get(L.EstimatedMinutes) + ": " + task.EstimatedMinutes));
+        if (task.Recurrence != Recurrence.None)
+            info.Children.Add(Ui.Caption(T.Get(L.Recurrence) + ": " + RecurrenceName(task.Recurrence) +
+                                         (task.RecurrenceInterval > 1 ? " ×" + task.RecurrenceInterval : string.Empty)));
+        var project = App.Service.Project(list?.ProjectId);
+        if (project != null)
+            info.Children.Add(Ui.Caption(T.Get(L.Project) + ": " + project.Name));
         info.Children.Add(Ui.Caption(T.Get(L.Priority) + ": " + PriorityName(task.Priority)));
         info.Children.Add(Ui.Caption(T.Get(L.CompletedCount, summary.Completed, summary.Total)));
         if (!string.IsNullOrWhiteSpace(task.Description))
@@ -489,5 +499,12 @@ public sealed class TaskPage : PageBase
         TaskPriority.High => T.Get(L.High),
         TaskPriority.Urgent => T.Get(L.Urgent),
         _ => T.Get(L.Medium)
+    };
+
+    private string RecurrenceName(Recurrence recurrence) => recurrence switch
+    {
+        Recurrence.Daily => T.Get(L.Daily),
+        Recurrence.Weekly => T.Get(L.Weekly),
+        _ => T.Get(L.Monthly)
     };
 }

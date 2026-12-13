@@ -16,6 +16,11 @@ public sealed class NewTaskPage : PageBase
     private DateTime _dueDate;
     private TimeSpan _dueTime = new(18, 0, 0);
     private DateTime? _startVisibility;
+    private DateTime? _startDate;
+    private string _estimate;
+    private int _recurrence;
+    private int _interval = 1;
+    private DateTime? _repeatUntil;
     private int _priority = 1;
     private bool _assignAll;
     private readonly HashSet<string> _selected = new();
@@ -156,11 +161,59 @@ public sealed class NewTaskPage : PageBase
 
         var create = Ui.Button(T.Get(L.Create), () => _ = CreateAsync(team));
 
+        var periodSwitch = new Switch { IsToggled = _startDate != null, OnColor = Ui.Primary };
+        var periodDate = new DatePicker { Date = _startDate ?? _dueDate };
+        periodSwitch.Toggled += (_, e) => _startDate = e.Value ? periodDate.Date ?? DateTime.Today : null;
+        periodDate.DateSelected += (_, _) =>
+        {
+            if (periodSwitch.IsToggled)
+                _startDate = periodDate.Date ?? DateTime.Today;
+        };
+
+        var estimateEntry = Ui.Entry("60", _estimate, true);
+        estimateEntry.TextChanged += (_, e) => _estimate = e.NewTextValue;
+
+        var recurrencePicker = Ui.Picker(
+            new[] { "—", T.Get(L.Daily), T.Get(L.Weekly), T.Get(L.Monthly) }, _recurrence, index =>
+            {
+                _recurrence = index;
+                Rebuild();
+            });
+
+        var intervalEntry = Ui.Entry("1", _interval.ToString(), true);
+        intervalEntry.TextChanged += (_, e) =>
+        {
+            if (int.TryParse(e.NewTextValue, out var value))
+                _interval = Math.Max(1, value);
+        };
+        var repeatUntil = new DatePicker { Date = _repeatUntil ?? _dueDate.AddMonths(1) };
+        repeatUntil.DateSelected += (_, _) => _repeatUntil = repeatUntil.Date;
+
+        var period = new List<View>
+        {
+            Ui.Label(T.Get(L.StartDate), 17, true),
+            Ui.Row(Ui.Label(T.Get(L.StartDate), 14), periodSwitch),
+            periodDate,
+            Ui.Caption(T.Get(L.EstimatedMinutes)), estimateEntry,
+            Ui.Caption(T.Get(L.Recurrence)), recurrencePicker
+        };
+        if (_recurrence > 0)
+        {
+            period.Add(Ui.Caption(T.Get(L.Days) + " / " + T.Get(L.Weekly)));
+            period.Add(intervalEntry);
+            period.Add(Ui.Caption(T.Get(L.RepeatUntil)));
+            period.Add(repeatUntil);
+        }
+
+        var selectedList = lists.FirstOrDefault(x => x.ListId == _listId);
+        var project = App.Service.Project(selectedList?.ProjectId);
+
         return Scroll(
             Ui.Label(T.Get(L.NewTask), 24, true),
             Ui.Card(
                 Ui.Caption(T.Get(L.Teams)), teamPicker,
                 Ui.Caption(T.Get(L.Lists)), listPicker,
+                project == null ? Ui.Caption(string.Empty) : Ui.Caption(T.Get(L.Project) + ": " + project.Name),
                 Ui.Caption(T.Get(L.Title)), titleEntry,
                 Ui.Caption(T.Get(L.Description)), descriptionEditor,
                 Ui.Caption(T.Get(L.Priority)), priorityPicker),
@@ -168,6 +221,7 @@ public sealed class NewTaskPage : PageBase
                 Ui.Label(T.Get(L.DueDate), 17, true),
                 Ui.Caption(T.Get(L.DueDateRequired)),
                 hasDue, datePicker, timePicker),
+            Ui.Card(period.ToArray()),
             Ui.Card(
                 Ui.Label(T.Get(L.StartVisibility), 17, true),
                 Ui.Row(Ui.Label(T.Get(L.StartVisibility), 14), startSwitch),
@@ -212,12 +266,15 @@ public sealed class NewTaskPage : PageBase
         try
         {
             var due = _hasDue ? _dueDate.Date.Add(_dueTime) : (DateTime?)null;
+            var estimate = int.TryParse(_estimate, out var minutes) && minutes > 0 ? minutes : (int?)null;
             var assignees = _assignAll
                 ? App.Service.Members(_teamId).Where(x => x.UserId != App.Service.MeId).Select(x => x.UserId).ToList()
                 : _selected.ToList();
 
             App.Service.CreateTask(_teamId, _listId, _title, _description, due, (TaskPriority)_priority,
-                assignees, _drafts, _reminders, _startVisibility);
+                assignees, _drafts, _reminders, _startVisibility, null,
+                _startDate, estimate, (Recurrence)_recurrence, _interval,
+                _recurrence > 0 ? _repeatUntil : null);
             await Navigation.PopAsync();
         }
         catch (DomainException exception)

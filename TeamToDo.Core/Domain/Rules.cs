@@ -14,11 +14,19 @@ public static class TaskRules
             throw new DomainException(DomainError.TitleRequired);
         if (task.Title.Length > TitleMaxLength)
             task.Title = task.Title[..TitleMaxLength];
+        ValidatePeriod(task.StartAt, task.DueAt);
         if (mode == TeamMode.Workflow && assigneeIds is { Count: > 0 })
         {
             if (task.DueAt == null)
                 throw new DomainException(DomainError.DueDateRequiredInWorkflow);
         }
+    }
+
+    /// <summary>The start of a period cannot follow its end (§12.4).</summary>
+    public static void ValidatePeriod(DateTime? startAt, DateTime? dueAt)
+    {
+        if (startAt != null && dueAt != null && startAt > dueAt)
+            throw new DomainException(DomainError.InvalidPeriod);
     }
 
     /// <summary>True when a task can be sent to the inbox: at least one assignee and a due date in workflow mode.</summary>

@@ -1,4 +1,4 @@
-﻿# Team To Do protocol
+# Team To Do protocol
 
 ## Transport
 

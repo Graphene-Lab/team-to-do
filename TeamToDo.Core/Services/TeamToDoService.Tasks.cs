@@ -50,7 +50,9 @@ public sealed partial class TeamToDoService
     public TaskItem CreateTask(string teamId, string listId, string title, string description = null,
         DateTime? dueAt = null, TaskPriority priority = TaskPriority.Medium,
         IEnumerable<string> assigneeIds = null, IEnumerable<SubtaskDraft> subtasks = null,
-        IEnumerable<TimeSpan> reminders = null, DateTime? startVisibilityAt = null, bool? approvalRequired = null)
+        IEnumerable<TimeSpan> reminders = null, DateTime? startVisibilityAt = null, bool? approvalRequired = null,
+        DateTime? startAt = null, int? estimatedMinutes = null, Recurrence recurrence = Recurrence.None,
+        int recurrenceInterval = 1, DateTime? recurrenceUntil = null)
     {
         EnsureActiveMember(teamId);
         var team = FindTeam(teamId) ?? throw new DomainException(DomainError.NotFound);
@@ -67,6 +69,11 @@ public sealed partial class TeamToDoService
             Description = description,
             CreatedBy = MeId,
             DueAt = dueAt?.ToUniversalTime(),
+            StartAt = startAt?.ToUniversalTime(),
+            EstimatedMinutes = estimatedMinutes,
+            Recurrence = recurrence,
+            RecurrenceInterval = Math.Max(1, recurrenceInterval),
+            RecurrenceUntil = recurrenceUntil?.ToUniversalTime(),
             StartVisibilityAt = startVisibilityAt?.ToUniversalTime(),
             Priority = priority,
             AcceptanceRequired = team.Mode == TeamMode.Workflow,
@@ -233,8 +240,81 @@ public sealed partial class TeamToDoService
             Notify(task.TeamId, RequesterAndOwner(task), NotificationKind.TaskPendingApproval,
                 NotificationEntityType.Approval, task.TaskId, L.TaskPendingApproval, task.Title);
 
+        if (task.State is TaskState.PendingApproval or TaskState.Approved)
+            SpawnRecurrence(task);
+
         Send(task.TeamId, Audience(task), Command.TaskComplete, Action(task, assignment, note));
         Persist();
+    }
+
+    /// <summary>Creates the next occurrence of a recurring task once, when the current one is completed.</summary>
+    private void SpawnRecurrence(TaskItem task)
+    {
+        if (task.Recurrence == Recurrence.None || !string.IsNullOrEmpty(task.NextTaskId))
+            return;
+        var nextDue = RecurrenceRules.NextDue(task);
+        if (nextDue == null)
+            return;
+
+        var team = FindTeam(task.TeamId);
+        var length = task.StartAt != null && task.DueAt != null ? task.DueAt.Value - task.StartAt.Value : (TimeSpan?)null;
+        var clone = new TaskItem
+        {
+            TeamId = task.TeamId,
+            ListId = task.ListId,
+            Title = task.Title,
+            Description = task.Description,
+            CreatedBy = MeId,
+            DueAt = nextDue,
+            StartAt = length != null ? nextDue.Value - length.Value : null,
+            EstimatedMinutes = task.EstimatedMinutes,
+            Recurrence = task.Recurrence,
+            RecurrenceInterval = task.RecurrenceInterval,
+            RecurrenceUntil = task.RecurrenceUntil,
+            Priority = task.Priority,
+            AcceptanceRequired = task.AcceptanceRequired,
+            ApprovalRequired = task.ApprovalRequired,
+            CreatedUtc = _clock(),
+            UpdatedUtc = _clock()
+        };
+
+        foreach (var previous in task.Assignments.Where(x => x.State != AssignmentState.Rejected))
+        {
+            var member = FindMembership(task.TeamId, previous.UserId);
+            if (member != null && member.Status == MembershipStatus.Active)
+                clone.Assignments.Add(NewAssignment(clone.TaskId, member, team?.Mode ?? TeamMode.Simple));
+        }
+
+        if (clone.Assignments.Count > 0)
+            clone.State = team?.Mode == TeamMode.Workflow ? TaskState.PendingAcceptance : TaskState.Accepted;
+
+        foreach (var subtask in task.Subtasks)
+            clone.Subtasks.Add(new Subtask
+            {
+                TaskId = clone.TaskId,
+                Title = subtask.Title,
+                Required = subtask.Required,
+                OrderIndex = clone.Subtasks.Count
+            });
+        foreach (var reminder in task.Reminders)
+            clone.Reminders.Add(new Reminder
+            {
+                TaskId = clone.TaskId,
+                OffsetBeforeDue = reminder.OffsetBeforeDue,
+                Channel = reminder.Channel
+            });
+
+        Audit(clone, "Created", null, clone.State.ToString(), "recurrence");
+        State.Tasks.Add(clone);
+        task.NextTaskId = clone.TaskId;
+        task.UpdatedUtc = _clock();
+
+        Send(task.TeamId, Audience(task), Command.TaskUpsert, task);
+        var assignees = clone.Assignments.Select(x => x.UserId).ToList();
+        Send(clone.TeamId, Audience(clone), Command.TaskUpsert, clone);
+        if (assignees.Count > 0)
+            Notify(clone.TeamId, assignees, NotificationKind.NewTaskAssigned, NotificationEntityType.Task,
+                clone.TaskId, L.NewTaskAssigned, clone.Title);
     }
 
     /// <summary>The requester approves the task.</summary>
@@ -368,6 +448,7 @@ public sealed partial class TeamToDoService
         var team = FindTeam(task.TeamId);
         var actor = ActorFor(task);
         DueDateRules.EnsureCanChange(task, team?.Mode ?? TeamMode.Simple, actor, newDueUtc);
+        TaskRules.ValidatePeriod(task.StartAt, newDueUtc.ToUniversalTime());
 
         var old = task.DueAt;
         task.DueAt = newDueUtc.ToUniversalTime();

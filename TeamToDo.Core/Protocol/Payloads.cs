@@ -101,6 +101,7 @@ public sealed class SyncRequestPayload
 public sealed class SyncSnapshotPayload
 {
     public List<Team> Teams { get; set; } = new();
+    public List<Project> Projects { get; set; } = new();
     public List<Membership> Memberships { get; set; } = new();
     public List<TaskList> Lists { get; set; } = new();
     public List<TaskItem> Tasks { get; set; } = new();
