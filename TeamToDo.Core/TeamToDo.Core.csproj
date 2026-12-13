@@ -11,10 +11,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Dual-reference pattern used across this solution: the local sibling project wins when present,
-         the published NuGet package is used when the sibling repository is not checked out. -->
+    <!-- Dual-reference pattern used across our projects: the local sibling project wins when present,
+         the published NuGet package is used when the sibling repository is not checked out.
+         Two layouts are covered: this repository next to EncryptedMessaging (..\..\), and the
+         historical CloudBox layout where the application lived four levels deep (..\..\..\..\). -->
+    <ProjectReference Include="..\..\EncryptedMessaging\EncryptedMessaging\EncryptedMessaging.csproj" Condition="Exists('..\..\EncryptedMessaging\EncryptedMessaging\EncryptedMessaging.csproj')" />
     <ProjectReference Include="..\..\..\..\EncryptedMessaging\EncryptedMessaging\EncryptedMessaging.csproj" Condition="Exists('..\..\..\..\EncryptedMessaging\EncryptedMessaging\EncryptedMessaging.csproj')" />
-    <PackageReference Include="EncryptedMessaging" Version="1.*" Condition="!Exists('..\..\..\..\EncryptedMessaging\EncryptedMessaging\EncryptedMessaging.csproj')" />
+    <PackageReference Include="EncryptedMessaging" Version="1.*" Condition="!Exists('..\..\EncryptedMessaging\EncryptedMessaging\EncryptedMessaging.csproj') And !Exists('..\..\..\..\EncryptedMessaging\EncryptedMessaging\EncryptedMessaging.csproj')" />
   </ItemGroup>
 
 </Project>

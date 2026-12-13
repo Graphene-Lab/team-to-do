@@ -1,8 +1,8 @@
 # Team To Do
 
-**Team coordination with digital sovereignty.** A collaborative task manager that talks to a private
-cloud router, keeps the identity on the device and does not depend on Google, Firebase or any
-third-party cloud.
+**Team coordination with digital sovereignty.** A **trustless** collaborative task manager: it talks to a
+private cloud router, keeps the identity on the device and does not depend on Google, Firebase or any
+third-party cloud. The server cannot read anything it carries.
 
 [Graphene Lab](https://graphenelab.it/) · Windows · Android · iOS (MAUI) · English, Italiano, Français,
 Español, Deutsch, Русский
@@ -11,21 +11,44 @@ Español, Deutsch, Русский
 [![Download Windows x64](https://img.shields.io/badge/Download-Windows%20x64-2E7D5B?logo=windows&logoColor=white)](https://github.com/Graphene-Lab/team-to-do/releases/latest/download/TeamToDo-windows-x64.zip)
 [![Download Android APK](https://img.shields.io/badge/Download-Android%20APK-2E7D5B?logo=android&logoColor=white)](https://github.com/Graphene-Lab/team-to-do/releases/latest/download/TeamToDo-android.apk)
 
-## Why sovereignty
+## Trustless by design
 
-- **No Google, no Firebase, no external push.** The only network dependency is your router
-  (`server.tc0.it` by default, configurable). Notifications are in-app and, for the closed app, by email
-  through your own SMTP server.
+**Trustless** is a security property, not a slogan: the system gives its guarantees without requiring you
+to trust any operator, vendor or intermediary. Nothing rests on a promise — "we do not look at your
+data" — but on cryptography and on code you can read, compile and verify yourself. The alternative, the
+one almost every cloud application uses, is *trusted* security: you hand the data to a provider and trust
+its staff, its access policies, its patching and its honesty.
+
+It is considered the gold standard of cybersecurity because it removes the single point that always
+fails: the trusted party. A provider can be breached, bought, subpoenaed or simply curious, and when it
+is, everything it can read is exposed. In a trustless design the server has nothing to leak — it carries
+ciphertext it cannot decrypt, and the keys never leave the devices. The security of the system does not
+degrade when the server is compromised, and it can be verified instead of believed.
+
+In this application:
+
 - **The identity is yours.** On the first start the app asks for a display name, proposed from the
-  operating system account, and then generates a secp256k1 key pair and a twelve-word
-  passphrase. The passphrase regenerates the same identity on another device; no account, no directory,
-  no recovery service.
-- **End-to-end encryption.** Messages travel inside the encrypted channel of `EncryptedMessaging` and are
-  routed by `RouterServer`; the server sees ciphertext and the recipient id, nothing else.
-- **Data stays on the device.** The state is a local JSON file; a device is restored by joining the team
-  again with its invite link (the owner answers with a snapshot).
+  operating system account, and then generates a secp256k1 key pair and a twelve-word passphrase. The
+  passphrase regenerates the same identity on another device: no account, no directory, no recovery
+  service that could hand out access.
+- **The router is blind.** Packets travel inside the encrypted channel of `EncryptedMessaging` and are
+  routed by `RouterServer`: the encryption key changes for every message and a digital signature binds
+  each packet to its sender, so the server can neither read, nor alter, nor forge it. The server keeps no
+  teams, no tasks and no contact list; the recipient is an id derived from a public key, not a registered
+  account.
+- **The data stays on the device.** The state is a local file; a device is restored device to device by
+  joining the team again with its invite link (a member answers with a snapshot), never by asking a cloud
+  account for it.
+- **No third parties.** No Google, no Firebase, no push SDK, no analytics, no crash reporter: the only
+  network endpoint is the router you configure (`server.tc0.it` by default). Notifications are in-app
+  and, for the closed app, by email through your own SMTP server.
 - **Calendar without a provider.** Tasks are exported as `.ics` and imported into any calendar
   (Google Calendar, Outlook, Apple Calendar) without the app talking to them.
+
+**What remains visible.** The router necessarily sees that a device connects, its IP address, when it
+connects and the recipient id of each packet: that is transport metadata, not content. If you enable the
+email channel, the text of a notification passes through the SMTP server you configured — your own, but
+still outside the devices; leave it off and no notification leaves the app.
 
 ## Features
 
@@ -57,13 +80,17 @@ Español, Deutsch, Русский
 TeamToDo.Core        domain, state machine, permissions, protocol, identity, localisation
 TeamToDo.App         .NET MAUI (Windows, Android, iOS, Mac Catalyst)
 TeamToDo.Scenarios   122 checks with three users
-TeamToDo.SelfCheck   31 checks of the specification
+TeamToDo.SelfCheck   32 checks of the specification
 ```
 
 The protocol uses the sub-application id `tt` inside `EncryptedMessaging`, routed by `RouterServer`.
 Every message is an envelope with an id (duplicates are discarded), the sender id and public key, and a
-JSON payload. See [docs/protocol.md](docs/protocol.md) and
-[docs/implementation-matrix.md](docs/implementation-matrix.md).
+JSON payload.
+
+The developer documentation — how the code is layered, which libraries carry the protocol, the identity
+and the encryption, the invariants of the service and the recipes for extending it — is in
+[docs/architecture.md](docs/architecture.md). The wire format is in [docs/protocol.md](docs/protocol.md)
+and the requirement mapping in [docs/implementation-matrix.md](docs/implementation-matrix.md).
 
 ## Install
 
