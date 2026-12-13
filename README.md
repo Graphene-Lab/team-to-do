@@ -54,7 +54,7 @@ still outside the devices; leave it off and no notification leaves the app.
 
 - Two team modes: **Simple** (direct assignment) and **Workflow** (inbox, acceptance, approval, rework).
 - **Projects** with code, manager, status, period and progress; lists and tasks belong to a project.
-- Teams with roles, invite link (also as QR), lists with drag-and-drop order, task templates.
+- Teams with roles, invite link to share, lists with drag-and-drop order, task templates.
 - Tasks with due date and time, **optional start date** (a multi-day period appears on every day of the
   calendar and in the `.ics` export), start visibility, priority, estimated minutes, multi-assignee state
   ("3 of 5 completed"), mandatory checklist, comments with mentions, attachments, voice notes, stopwatch,

@@ -51,7 +51,7 @@ TeamToDo.Scenarios ──► TeamToDo.Core
 | `RouterServer` | external service | — | The router at `server.tc0.it:5223`: forwards a packet to a connected recipient. Not referenced as a library; it is the peer of `EncryptedMessaging` |
 | `Microsoft.Maui.Controls` | 11.0.10 | net11.0-* | The user interface |
 | `Plugin.Maui.Calendar` | 4.0.0 | net11.0-* | `CalendarView` (month and week view) and `DayEventCollection`, used by `CalendarPage` |
-| `QRCoder` | 1.6.0 | net11.0-* | PNG QR codes of the contact card and of the invite link (`PngByteQRCode`, ECC level Q) |
+| `QRCoder` | 1.6.0 | net11.0-* | PNG QR code of the contact card (`PngByteQRCode`, ECC level Q) |
 | `System.Net.Mail` (BCL) | — | net10.0 | The SMTP client of the email notification channel |
 
 What the application deliberately does **not** use: Google services, Firebase, FCM/APNs SDKs, a cloud
