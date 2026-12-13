@@ -80,7 +80,8 @@ The app generates the passphrase and the keys; write the passphrase down.
 ```powershell
 dotnet workload install maui-windows android
 dotnet build TeamToDo.Core/TeamToDo.Core.csproj
-dotnet run --project TeamToDo.Scenarios/TeamToDo.Scenarios.csproj   # 110 checks
+dotnet run --project TeamToDo.Scenarios/TeamToDo.Scenarios.csproj   # 122 checks
+dotnet run --project TeamToDo.SelfCheck/TeamToDo.SelfCheck.csproj   # 32 checks
 dotnet build TeamToDo.App/TeamToDo.App.csproj -f net11.0-windows10.0.19041.0
 dotnet build TeamToDo.App/TeamToDo.App.csproj -f net11.0-android
 ```
@@ -88,6 +89,15 @@ dotnet build TeamToDo.App/TeamToDo.App.csproj -f net11.0-android
 The release workflow builds the Windows zip and the Android APK on every tag `v*` and attaches them to
 the GitHub release. The APK is signed with a development key unless the repository secrets
 `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASS` and `ANDROID_STORE_PASS` are set.
+
+## Test hooks
+
+| Variable | Effect |
+|---|---|
+| `TEAMTODO_DATA_DIR` | Moves the state file and the passphrase file to a directory (two instances on one PC) |
+| `TEAMTODO_INSTANCE` | Label appended to the window title |
+| `TEAMTODO_INSTANCE_ID` | Namespace of the EncryptedMessaging storage (a fresh value starts from empty contacts) |
+| `TEAMTODO_LOG` | Appends a diagnostic log to the given file |
 
 ## Screenshots
 
