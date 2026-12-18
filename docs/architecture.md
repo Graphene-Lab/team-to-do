@@ -364,9 +364,10 @@ dotnet build TeamToDo.App/TeamToDo.App.csproj -f net11.0-android
 ```
 
 `.github/workflows/release.yml` runs on every tag `v*`: it publishes the Windows build self-contained,
-zips it, publishes the Android APK (release key when the secrets `ANDROID_KEYSTORE_BASE64`,
-`ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASS`, `ANDROID_STORE_PASS` exist, development key otherwise) and
-attaches both files to the GitHub release.
+zips it, compiles the Windows installer from `installer/TeamToDo.iss` with Inno Setup (per-user install
+with Start Menu and optional desktop shortcuts), publishes the Android APK (release key when the secrets
+`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASS`, `ANDROID_STORE_PASS` exist,
+development key otherwise) and attaches all files to the GitHub release.
 
 ## 13. How to change the code safely
 

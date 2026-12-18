@@ -98,7 +98,7 @@ internal static partial class Cases
         {
             using var h = Three(out var team);
             h.A.SetRole(team.TeamId, h.B.MeId, TeamRole.Admin);
-            h.Wait(() => h.C.Members(team.TeamId).First(x => x.UserId == h.B.MeId).Role == TeamRole.Admin, "ruolo admin");
+            h.Wait(() => h.C.Members(team.TeamId).Any(x => x.UserId == h.B.MeId && x.Role == TeamRole.Admin), "ruolo admin");
         });
 
         yield return new("T07", "Team", "La rimozione di un membro rifiuta le sue assegnazioni", () =>
@@ -127,7 +127,7 @@ internal static partial class Cases
             using var h = Three(out var team);
             var policy = new TeamPolicy { MembersCanCreateList = true, MembersCanCreateTask = false };
             h.A.UpdateTeam(team.TeamId, "Rinominata", TeamMode.Simple, "#112233", policy);
-            h.Wait(() => h.C.Teams().First(x => x.TeamId == team.TeamId).Name == "Rinominata", "nome");
+            h.Wait(() => h.C.Teams().FirstOrDefault(x => x.TeamId == team.TeamId)?.Name == "Rinominata", "nome");
             var remote = h.C.Teams().First(x => x.TeamId == team.TeamId);
             Assert(remote.Mode == TeamMode.Simple && remote.Policy.MembersCanCreateList, "modo e policy");
         });
@@ -166,7 +166,7 @@ internal static partial class Cases
             var list = h.A.CreateList(team.TeamId, "Archiviabile");
             h.Wait(() => h.C.Lists(team.TeamId).Count == 1, "lista");
             h.A.ArchiveList(list.ListId);
-            h.Wait(() => h.C.Lists(team.TeamId, true).First(x => x.ListId == list.ListId).Archived, "archiviata");
+            h.Wait(() => h.C.Lists(team.TeamId, true).FirstOrDefault(x => x.ListId == list.ListId)?.Archived == true, "archiviata");
             Assert(h.C.Lists(team.TeamId).Count == 0, "nascosta");
         });
 
@@ -254,7 +254,7 @@ internal static partial class Cases
 
             var policy = new TeamPolicy { AssigneeCanChangeDueDateSimple = false };
             h.A.UpdateTeam(team.TeamId, team.Name, team.Mode, team.Color, policy);
-            h.Wait(() => !h.B.Teams().First(x => x.TeamId == team.TeamId).Policy.AssigneeCanChangeDueDateSimple, "policy");
+            h.Wait(() => h.B.Teams().FirstOrDefault(x => x.TeamId == team.TeamId)?.Policy?.AssigneeCanChangeDueDateSimple == false, "policy");
             var error = Throws<DomainException>(() => h.B.ChangeDueDate(task.TaskId, due.AddDays(3)));
             Assert(error.Error == DomainError.Forbidden, error.Error.ToString());
         });
@@ -334,7 +334,7 @@ internal static partial class Cases
             using var h = Three(out var team);
             h.A.UpdateTeam(team.TeamId, team.Name, team.Mode, team.Color,
                 new TeamPolicy { ReturnToRequesterOnRejection = true });
-            h.Wait(() => h.C.Teams().First(x => x.TeamId == team.TeamId).Policy.ReturnToRequesterOnRejection, "policy");
+            h.Wait(() => h.C.Teams().FirstOrDefault(x => x.TeamId == team.TeamId)?.Policy?.ReturnToRequesterOnRejection == true, "policy");
             var task = WorkflowTask(h, team, "Ritorno", h.B.MeId, h.C.MeId);
             h.Wait(() => h.B.Inbox().Count == 1 && h.C.Inbox().Count == 1, "inbox");
             h.B.RejectTask(task.TaskId, "no");
@@ -466,7 +466,7 @@ internal static partial class Cases
             using var h = Three(out var team);
             h.A.UpdateTeam(team.TeamId, team.Name, team.Mode, team.Color,
                 new TeamPolicy { AssigneeCanTransfer = true });
-            h.Wait(() => h.B.Teams().First(x => x.TeamId == team.TeamId).Policy.AssigneeCanTransfer, "policy");
+            h.Wait(() => h.B.Teams().FirstOrDefault(x => x.TeamId == team.TeamId)?.Policy?.AssigneeCanTransfer == true, "policy");
             var task = WorkflowTask(h, team, "Trasferibile");
             h.Wait(() => h.B.Inbox().Count == 1, "inbox");
             h.B.AcceptTask(task.TaskId);

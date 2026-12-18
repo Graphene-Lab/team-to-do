@@ -8,7 +8,7 @@ third-party cloud. The server cannot read anything it carries.
 Español, Deutsch, Русский
 
 [![Latest release](https://img.shields.io/github/v/release/Graphene-Lab/team-to-do?label=latest&color=2E7D5B)](https://github.com/Graphene-Lab/team-to-do/releases/latest)
-[![Download Windows x64](https://img.shields.io/badge/Download-Windows%20x64-2E7D5B?logo=windows&logoColor=white)](https://github.com/Graphene-Lab/team-to-do/releases/latest/download/TeamToDo-windows-x64.zip)
+[![Download Windows x64](https://img.shields.io/badge/Download-Windows%20x64-2E7D5B?logo=windows&logoColor=white)](https://github.com/Graphene-Lab/team-to-do/releases/latest/download/TeamToDo-windows-x64-setup.exe)
 [![Download Android APK](https://img.shields.io/badge/Download-Android%20APK-2E7D5B?logo=android&logoColor=white)](https://github.com/Graphene-Lab/team-to-do/releases/latest/download/TeamToDo-android.apk)
 
 ## Trustless by design
@@ -92,6 +92,9 @@ The protocol uses the sub-application id `tt` inside `EncryptedMessaging`, route
 Every message is an envelope with an id (duplicates are discarded), the sender id and public key, and a
 JSON payload.
 
+The user manual explains installation, identity, teams, tasks and every function of the app:
+[Italiano](docs/user-guide.it.md) · [English](docs/user-guide.md).
+
 The developer documentation — how the code is layered, which libraries carry the protocol, the identity
 and the encryption, the invariants of the service and the recipes for extending it — is in
 [docs/architecture.md](docs/architecture.md). The wire format is in [docs/protocol.md](docs/protocol.md)
@@ -101,11 +104,15 @@ and the requirement mapping in [docs/implementation-matrix.md](docs/implementati
 
 Download from [Releases](https://github.com/Graphene-Lab/team-to-do/releases):
 
-- `TeamToDo-windows-x64.zip` — unpack and run `TeamToDo.App.exe` (self-contained).
+- `TeamToDo-windows-x64-setup.exe` — installs Team To Do for the current user and creates the Start Menu
+  and desktop shortcuts (recommended).
+- `TeamToDo-windows-x64.zip` — portable: unpack and run `TeamToDo.App.exe` (self-contained). To get a
+  shortcut, right-click the executable and choose *Send to → Desktop (create shortcut)*.
 - `TeamToDo-android.apk` — sideload on Android 7 or later.
 
 On first start enter the router address (default `server.tc0.it`) and, optionally, your display name.
-The app generates the passphrase and the keys; write the passphrase down.
+The app generates the passphrase and the keys; write the passphrase down (it can be shown or copied from
+Settings → Your identity).
 
 ## Build
 
@@ -118,9 +125,10 @@ dotnet build TeamToDo.App/TeamToDo.App.csproj -f net11.0-windows10.0.19041.0
 dotnet build TeamToDo.App/TeamToDo.App.csproj -f net11.0-android
 ```
 
-The release workflow builds the Windows zip and the Android APK on every tag `v*` and attaches them to
-the GitHub release. The APK is signed with a development key unless the repository secrets
-`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASS` and `ANDROID_STORE_PASS` are set.
+The release workflow builds the Windows installer (`installer/TeamToDo.iss`, Inno Setup), the Windows zip
+and the Android APK on every tag `v*` and attaches them to the GitHub release. The APK is signed with a
+development key unless the repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`,
+`ANDROID_KEY_PASS` and `ANDROID_STORE_PASS` are set.
 
 ## Test hooks
 

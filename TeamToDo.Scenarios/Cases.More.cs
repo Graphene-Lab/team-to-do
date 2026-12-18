@@ -51,7 +51,7 @@ internal static partial class Cases
             h.Wait(() => h.B.Lists(team.TeamId).Count == 1, "lista");
             h.A.UpdateTeam(team.TeamId, team.Name, team.Mode, team.Color, new TeamPolicy { MembersCanCreateTask = false });
             // The check runs on B, so the policy must have reached B, not only C.
-            h.Wait(() => !h.B.Teams().First(x => x.TeamId == team.TeamId).Policy.MembersCanCreateTask, "policy");
+            h.Wait(() => h.B.Teams().FirstOrDefault(x => x.TeamId == team.TeamId)?.Policy?.MembersCanCreateTask == false, "policy");
             var error = Throws<DomainException>(() => h.B.CreateTask(team.TeamId, list.ListId, "Non permesso"));
             Assert(error.Error == DomainError.Forbidden, error.Error.ToString());
         });
@@ -91,7 +91,7 @@ internal static partial class Cases
             h.Wait(() => h.B.Task(task.TaskId) != null, "task");
             h.A.UpdateTeam(team.TeamId, team.Name, team.Mode, team.Color,
                 new TeamPolicy { AssigneeCanCreateSubtask = false });
-            h.Wait(() => !h.C.Teams().First(x => x.TeamId == team.TeamId).Policy.AssigneeCanCreateSubtask, "policy");
+            h.Wait(() => h.C.Teams().FirstOrDefault(x => x.TeamId == team.TeamId)?.Policy?.AssigneeCanCreateSubtask == false, "policy");
             var error = Throws<DomainException>(() => h.B.AddSubtask(task.TaskId, "Non permesso", true));
             Assert(error.Error == DomainError.Forbidden, error.Error.ToString());
         });
@@ -129,8 +129,8 @@ internal static partial class Cases
         {
             using var h = Three(out var team);
             h.A.SetDisplayName("Andrea");
-            h.Wait(() => h.B.Members(team.TeamId).First(x => x.UserId == h.A.MeId).DisplayName == "Andrea", "B");
-            h.Wait(() => h.C.Members(team.TeamId).First(x => x.UserId == h.A.MeId).DisplayName == "Andrea", "C");
+            h.Wait(() => h.B.Members(team.TeamId).FirstOrDefault(x => x.UserId == h.A.MeId)?.DisplayName == "Andrea", "B");
+            h.Wait(() => h.C.Members(team.TeamId).FirstOrDefault(x => x.UserId == h.A.MeId)?.DisplayName == "Andrea", "C");
             Assert(h.A.State.Me.DisplayName == "Andrea", "locale");
         });
 
@@ -169,11 +169,11 @@ internal static partial class Cases
             var task = WorkflowTask(h, team, "Due accettazioni", h.B.MeId, h.C.MeId);
             h.Wait(() => h.B.Inbox().Count == 1 && h.C.Inbox().Count == 1, "inbox");
             h.B.AcceptTask(task.TaskId);
-            h.Wait(() => h.A.Task(task.TaskId).Assignments.First(x => x.UserId == h.B.MeId).State == AssignmentState.Accepted,
+            h.Wait(() => h.A.Task(task.TaskId).Assignments.FirstOrDefault(x => x.UserId == h.B.MeId)?.State == AssignmentState.Accepted,
                 "primo");
             Assert(h.A.Task(task.TaskId).State == TaskState.Accepted, h.A.Task(task.TaskId).State.ToString());
             h.C.AcceptTask(task.TaskId);
-            h.Wait(() => h.A.Task(task.TaskId).Assignments.First(x => x.UserId == h.C.MeId).State == AssignmentState.Accepted,
+            h.Wait(() => h.A.Task(task.TaskId).Assignments.FirstOrDefault(x => x.UserId == h.C.MeId)?.State == AssignmentState.Accepted,
                 "secondo");
             Assert(h.A.Task(task.TaskId).State == TaskState.Accepted, h.A.Task(task.TaskId).State.ToString());
         });
@@ -187,7 +187,7 @@ internal static partial class Cases
             h.C.AcceptTask(task.TaskId);
             h.Wait(() => h.A.Task(task.TaskId).State == TaskState.Accepted, "accettato");
             h.B.CompleteTask(task.TaskId);
-            h.Wait(() => h.A.Task(task.TaskId).Assignments.First(x => x.UserId == h.B.MeId).State == AssignmentState.Completed,
+            h.Wait(() => h.A.Task(task.TaskId).Assignments.FirstOrDefault(x => x.UserId == h.B.MeId)?.State == AssignmentState.Completed,
                 "primo completato");
             Assert(h.A.Task(task.TaskId).State != TaskState.PendingApproval, "approvazione anticipata");
             h.C.CompleteTask(task.TaskId);
@@ -202,7 +202,7 @@ internal static partial class Cases
             h.B.AcceptTask(task.TaskId);
             h.Wait(() => h.A.Task(task.TaskId).State == TaskState.Accepted, "attivo");
             h.B.CompleteTask(task.TaskId);
-            h.Wait(() => h.A.Task(task.TaskId).Assignments.First(x => x.UserId == h.B.MeId).State == AssignmentState.Completed,
+            h.Wait(() => h.A.Task(task.TaskId).Assignments.FirstOrDefault(x => x.UserId == h.B.MeId)?.State == AssignmentState.Completed,
                 "completato");
             Assert(h.A.Task(task.TaskId).State != TaskState.PendingApproval, "approvazione anticipata");
             h.C.AcceptTask(task.TaskId);
@@ -494,7 +494,7 @@ internal static partial class Cases
                     Status = MembershipStatus.Active
                 }
             });
-            h.Wait(() => h.A.Members(team.TeamId).First(x => x.UserId == h.B.MeId).DisplayName == "Bruno", "nome");
+            h.Wait(() => h.A.Members(team.TeamId).FirstOrDefault(x => x.UserId == h.B.MeId)?.DisplayName == "Bruno", "nome");
         });
 
         yield return new("SEC06", "Sicurezza", "Un membro non modifica il team via protocollo", () =>

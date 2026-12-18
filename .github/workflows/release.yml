@@ -38,6 +38,24 @@ jobs:
         shell: pwsh
         run: Compress-Archive -Path publish/windows/* -DestinationPath publish/TeamToDo-windows-x64.zip
 
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup --no-progress -y
+          }
+
+      - name: Build Windows installer
+        shell: pwsh
+        env:
+          APP_VERSION: ${{ inputs.version || github.ref_name }}
+        run: |
+          $env:APP_VERSION = $env:APP_VERSION -replace '^v', ''
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          & $iscc "installer\TeamToDo.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+
       - name: Read the Android keystore
         id: keystore
         shell: bash
@@ -84,5 +102,6 @@ jobs:
           name: Team To Do ${{ inputs.version || github.ref_name }}
           generate_release_notes: true
           files: |
+            publish/TeamToDo-windows-x64-setup.exe
             publish/TeamToDo-windows-x64.zip
             publish/TeamToDo-android.apk

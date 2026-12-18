@@ -45,7 +45,7 @@ internal static partial class Cases
             using var h = Three(out var team);
             h.A.UpdateTeam(team.TeamId, team.Name, team.Mode, team.Color,
                 new TeamPolicy { MembersCanCreateProject = false });
-            h.Wait(() => !h.B.Teams().First(x => x.TeamId == team.TeamId).Policy.MembersCanCreateProject, "policy");
+            h.Wait(() => h.B.Teams().FirstOrDefault(x => x.TeamId == team.TeamId)?.Policy?.MembersCanCreateProject == false, "policy");
             var error = Throws<DomainException>(() => h.B.CreateProject(team.TeamId, "Non permesso"));
             Assert(error.Error == DomainError.Forbidden, error.Error.ToString());
         });
