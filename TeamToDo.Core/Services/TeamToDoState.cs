@@ -22,6 +22,10 @@ public sealed class AppSettings
     public bool ReputationVisibleToTeam { get; set; } = true;
     /// <summary>Maximum accepted duration of a voice note (0 = no limit).</summary>
     public int VoiceNoteMaxSeconds { get; set; } = 30;
+    /// <summary>User id of the paired PhoneMissionTool agent, when one is linked.</summary>
+    public string AgentUserId { get; set; }
+    /// <summary>Display name of the agent, the role it plays toward the boss (default "Steward").</summary>
+    public string AgentName { get; set; }
 }
 
 /// <summary>Everything the application persists on the device.</summary>

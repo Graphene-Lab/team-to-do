@@ -46,6 +46,7 @@ public sealed partial class TeamToDoService
         });
 
         team.InviteLink = InviteLink.Create(team, State.Me?.DisplayName, State.Me?.PublicKey);
+        EnsureAgentMember(team);
         Persist();
         return team;
     }
@@ -111,6 +112,75 @@ public sealed partial class TeamToDoService
     /// <summary>Contacts known on this device.</summary>
     public IReadOnlyList<UserProfile> Contacts() =>
         State.KnownUsers.OrderBy(x => x.DisplayName ?? x.UserId, StringComparer.CurrentCultureIgnoreCase).ToList();
+
+    /// <summary>
+    /// Links the paired agent (PhoneMissionTool): adds it to the address book as a contact and as an
+    /// active member of every team where the user is owner or admin, so tasks can be assigned to it.
+    /// </summary>
+    public void AddAgent(ContactCardPayload agent)
+    {
+        if (agent == null || string.IsNullOrWhiteSpace(agent.UserId) ||
+            string.IsNullOrWhiteSpace(agent.PublicKey))
+            throw new DomainException(DomainError.InvalidInvite);
+
+        var name = string.IsNullOrWhiteSpace(agent.DisplayName) ? "Steward" : agent.DisplayName.Trim();
+        AddContact(new ContactCardPayload
+        {
+            UserId = agent.UserId.Trim(),
+            DisplayName = name,
+            PublicKey = agent.PublicKey.Trim()
+        });
+        State.Settings.AgentUserId = agent.UserId.Trim();
+        State.Settings.AgentName = name;
+
+        foreach (var membership in State.Memberships.Where(x =>
+                     x.UserId == MeId && x.Status == MembershipStatus.Active &&
+                     x.Role is TeamRole.Owner or TeamRole.Admin).ToList())
+            EnsureAgentMember(FindTeam(membership.TeamId));
+
+        Persist();
+    }
+
+    /// <summary>Makes the paired agent an active member of the team and sends it the team state.</summary>
+    private void EnsureAgentMember(Team team)
+    {
+        var agentId = State.Settings.AgentUserId;
+        if (team == null || string.IsNullOrEmpty(agentId))
+            return;
+
+        var known = State.KnownUsers.FirstOrDefault(x => x.UserId == agentId);
+        var membership = FindMembership(team.TeamId, agentId);
+        if (membership == null)
+        {
+            membership = new Membership
+            {
+                TeamId = team.TeamId,
+                UserId = agentId,
+                PublicKey = known?.PublicKey,
+                DisplayName = State.Settings.AgentName ?? known?.DisplayName,
+                Role = TeamRole.Member,
+                Status = MembershipStatus.Active,
+                JoinedUtc = _clock()
+            };
+            State.Memberships.Add(membership);
+        }
+        else
+        {
+            membership.Status = MembershipStatus.Active;
+            membership.PublicKey = known?.PublicKey ?? membership.PublicKey;
+            membership.DisplayName = State.Settings.AgentName ?? membership.DisplayName;
+            membership.JoinedUtc ??= _clock();
+        }
+
+        // The team first, then the membership that names the agent inside it, then the state snapshot.
+        Send(team.TeamId, new[] { agentId }, Command.TeamUpsert, team);
+        Send(team.TeamId, ActiveMembers(team.TeamId).Select(x => x.UserId), Command.MembershipChanged,
+            new MembershipChangedPayload { Member = membership });
+        SendSnapshot(team.TeamId, agentId);
+        Notify(team.TeamId, new[] { team.OwnerId }, NotificationKind.NewTeamMember,
+            NotificationEntityType.Team, team.TeamId, L.NewTeamMember,
+            membership.DisplayName ?? agentId);
+    }
 
     /// <summary>Invite link of a team (specification §4.2).</summary>
     public string GetInviteLink(string teamId)
@@ -361,6 +431,17 @@ public sealed partial class TeamToDoService
                 self.DisplayName = member.DisplayName;
             if (!string.IsNullOrWhiteSpace(member.PublicKey))
                 self.PublicKey = member.PublicKey;
+
+            // The address book follows the member's new name, so the contact is renamed too.
+            var known = State.KnownUsers.FirstOrDefault(x => x.UserId == member.UserId);
+            if (known != null)
+            {
+                if (!string.IsNullOrWhiteSpace(member.DisplayName))
+                    known.DisplayName = member.DisplayName;
+                if (!string.IsNullOrWhiteSpace(member.PublicKey))
+                    known.PublicKey = member.PublicKey;
+            }
+
             return;
         }
 

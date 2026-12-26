@@ -149,7 +149,12 @@ public sealed class ScanTabPage : ContentPage
 
             if (code.StartsWith("ttd-pair://", StringComparison.OrdinalIgnoreCase))
             {
-                var ok = await PairAsync(code);
+                var (ok, agent) = await PairAsync(code);
+                if (ok && agent != null)
+                {
+                    try { app.Service.AddAgent(agent); }
+                    catch (DomainException) { ok = false; }
+                }
                 _camera.IsDetecting = false;
                 _status.Text = texts.Get(ok ? L.ScanPairingDone : L.ScanPairingFailed);
                 await DisplayAlertAsync(texts.Get(L.AppName), _status.Text, texts.Get(L.Ok));
@@ -169,8 +174,9 @@ public sealed class ScanTabPage : ContentPage
         }
     }
 
-    /// <summary>Posts this device's identity to the PhoneMissionTool pairing listener named by the QR code.</summary>
-    private static async Task<bool> PairAsync(string code)
+    /// <summary>Posts this device's identity to the PhoneMissionTool pairing listener named by the QR code.
+    /// Returns the outcome and the agent contact the tool sends back (null with an older tool).</summary>
+    private static async Task<(bool ok, ContactCardPayload agent)> PairAsync(string code)
     {
         var uri = new Uri(code);
         var token = uri.AbsolutePath.Trim('/');
@@ -187,6 +193,28 @@ public sealed class ScanTabPage : ContentPage
         });
         using var response = await Http.PostAsync($"http://{host}:{port}/pair?t={Uri.EscapeDataString(token)}",
             new StringContent(payload, Encoding.UTF8, "application/json"));
-        return response.IsSuccessStatusCode;
+        if (!response.IsSuccessStatusCode)
+            return (false, null);
+
+        try
+        {
+            var body = await response.Content.ReadAsStringAsync();
+            using var doc = JsonDocument.Parse(body);
+            if (!doc.RootElement.TryGetProperty("agent", out var agent) || agent.ValueKind != JsonValueKind.Object)
+                return (true, null);
+            var contact = new ContactCardPayload
+            {
+                UserId = agent.TryGetProperty("userId", out var u) ? u.GetString() : null,
+                DisplayName = agent.TryGetProperty("displayName", out var n) ? n.GetString() : null,
+                PublicKey = agent.TryGetProperty("publicKey", out var k) ? k.GetString() : null
+            };
+            return string.IsNullOrWhiteSpace(contact.UserId) || string.IsNullOrWhiteSpace(contact.PublicKey)
+                ? (true, null)
+                : (true, contact);
+        }
+        catch (JsonException)
+        {
+            return (true, null);
+        }
     }
 }

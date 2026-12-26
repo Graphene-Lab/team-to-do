@@ -41,8 +41,9 @@ public sealed class InMemoryTransport : IProtocolTransport
 
         envelope.SenderId = _userId;
         envelope.SenderPublicKey = _publicKey;
-        // Deliver asynchronously to mimic the router.
-        Task.Run(() => peer.Deliver(command, ProtocolJson.Deserialize<ProtocolEnvelope>(ProtocolJson.Serialize(envelope))));
+        // Delivered in send order, like a router: the receiver only queues the command (ProcessPending
+        // applies it), so this never re-enters the sender.
+        peer.Deliver(command, ProtocolJson.Deserialize<ProtocolEnvelope>(ProtocolJson.Serialize(envelope)));
         return true;
     }
 

@@ -1,8 +1,8 @@
 # Report dei test — Team To Do
 
-- Data: 2026-12-13 13:29:25
+- Data: 2026-12-27 00:37:06
 - Ambiente: Microsoft Windows NT 10.0.26300.0 · .NET 10.0.16
-- Controlli: 123 · passati 123 · falliti 0
+- Controlli: 126 · passati 126 · falliti 0
 - Esito: **superato**
 
 | ID | Area | Cosa si verifica | Esito | Dettaglio |
@@ -130,6 +130,9 @@
 | PR07 | Ricorrenza | La serie si ferma alla data finale | ✅ |  |
 | PR08 | Modalità impiegato | Senza PIN non si entra in modalità impiegato | ✅ |  |
 | PR09 | Modalità impiegato | In modalità impiegato non si assegnano task e si esce solo col PIN | ✅ |  |
+| AG01 | Agente | L'abbinamento aggiunge l'agent come contatto e membro attivo dei miei team | ✅ |  |
+| AG02 | Agente | Il task assegnato all'agent gli arriva e lui lo accetta | ✅ |  |
+| AG03 | Agente | Il nuovo nome dell'agent rinomina anche il contatto | ✅ |  |
 
 ## Note
 

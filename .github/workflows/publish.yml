@@ -1,0 +1,51 @@
+name: Publish NuGet Package
+
+# A plain push is a code sync and publishes nothing — this workflow does not even run for it.
+# Publishing is an explicit, versioned act: push a tag v* (e.g. v1.0.7) and
+# Graphene.TeamToDo.Core is packed and published.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  # Trusted publishing: the job asks GitHub for a short-lived identity token and NuGet
+  # exchanges it for an API key that lives minutes. Nothing is stored.
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Pack
+        shell: bash
+        env:
+          VER: ${{ github.ref_name }}
+        run: |
+          # The package version comes from the tag (v1.0.7 → 1.0.7), never from the runner clock.
+          VER="${VER#v}"
+          dotnet pack TeamToDo.Core/TeamToDo.Core.csproj -c Release -o ./out -p:Version="$VER"
+          test -n "$(ls ./out/*.nupkg 2>/dev/null)"
+      - name: NuGet login (trusted publishing, no stored key)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          # The nuget.org account that owns the Graphene.* packages. Its trusted-publishing
+          # policy on nuget.org must name Graphene-Lab/team-to-do and this workflow file (publish.yml).
+          user: ken_kaneki_8991
+      - name: Push to NuGet
+        shell: bash
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          if [ -z "$NUGET_API_KEY" ]; then
+            echo "::error::NuGet login failed (trusted-publishing policy mismatch, or id-token: write missing) — the package was NOT published. Check the policy owner, repository and workflow file on nuget.org, then re-run this job."
+            exit 1
+          fi
+          dotnet nuget push ./out/*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate

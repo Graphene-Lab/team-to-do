@@ -53,6 +53,16 @@ internal sealed class Harness : IDisposable
         return harness;
     }
 
+    /// <summary>Adds another device to the same network, with the identity given (e.g. the paired agent).</summary>
+    public TeamToDoService AddPeer(string userId, string publicKey, string displayName)
+    {
+        var transport = new InMemoryTransport(_network, userId, publicKey);
+        var service = new TeamToDoService(new MemoryStateStore(), new Localizer(), Clock.Call);
+        service.Connect(transport, displayName);
+        Peers.Add(service);
+        return service;
+    }
+
     public InMemoryTransport Transport(TeamToDoService service) => _network[service.MeId];
 
     public void Pump()

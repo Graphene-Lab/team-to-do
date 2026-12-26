@@ -8,6 +8,13 @@
     <Configurations>Debug;Release</Configurations>
     <GenerateDocumentationFile>False</GenerateDocumentationFile>
     <RootNamespace>TeamToDo.Core</RootNamespace>
+    <!-- Published so peers outside the app (PhoneMissionTool) can be Team To Do members. -->
+    <PackageId>Graphene.TeamToDo.Core</PackageId>
+    <Version>$([System.DateTime]::Now.ToString("1.yy.MM.dd"))</Version>
+    <Description>Team To Do core: domain, protocol and services of the Team To Do collaborative task manager.</Description>
+    <RepositoryUrl>https://github.com/Graphene-Lab/team-to-do</RepositoryUrl>
+    <PackageTags>teamtodo;tasks;protocol;encryptedmessaging</PackageTags>
+    <PackageRequireLicenseAcceptance>False</PackageRequireLicenseAcceptance>
   </PropertyGroup>
 
   <ItemGroup>
