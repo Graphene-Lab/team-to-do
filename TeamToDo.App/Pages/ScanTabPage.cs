@@ -139,6 +139,9 @@ public sealed class ScanTabPage : ContentPage
             if (code.StartsWith(ContactCard.Prefix, StringComparison.OrdinalIgnoreCase))
             {
                 app.Service.AddContact(ContactCard.Parse(code));
+                // The code is consumed: stop the camera, or a phone still pointed at it repeats
+                // the add (and the pairing) as soon as the alert closes.
+                _camera.IsDetecting = false;
                 _status.Text = texts.Get(L.ContactAdded);
                 await DisplayAlertAsync(texts.Get(L.AppName), texts.Get(L.ContactAdded), texts.Get(L.Ok));
                 return;
@@ -147,6 +150,7 @@ public sealed class ScanTabPage : ContentPage
             if (code.StartsWith("ttd-pair://", StringComparison.OrdinalIgnoreCase))
             {
                 var ok = await PairAsync(code);
+                _camera.IsDetecting = false;
                 _status.Text = texts.Get(ok ? L.ScanPairingDone : L.ScanPairingFailed);
                 await DisplayAlertAsync(texts.Get(L.AppName), _status.Text, texts.Get(L.Ok));
                 return;
