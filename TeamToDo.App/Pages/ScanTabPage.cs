@@ -21,7 +21,7 @@ public sealed class ScanTabPage : ContentPage
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(8) };
     private readonly CameraBarcodeReaderView _camera;
     private readonly Label _status;
-    private bool _busy;
+    private int _busy;
     private string _last;
     private DateTime _lastAt = DateTime.MinValue;
 
@@ -100,27 +100,34 @@ public sealed class ScanTabPage : ContentPage
         }
     }
 
-    private async void OnDetected(object sender, BarcodeDetectionEventArgs e)
+    private void OnDetected(object sender, BarcodeDetectionEventArgs e)
     {
-        if (_busy)
-            return;
         var value = e?.Results?.FirstOrDefault()?.Value;
         if (string.IsNullOrWhiteSpace(value))
             return;
         var now = DateTime.UtcNow;
         if (value == _last && now - _lastAt < TimeSpan.FromSeconds(3))
             return;
+        if (Interlocked.Exchange(ref _busy, 1) == 1)
+            return;
         _last = value;
         _lastAt = now;
-        _busy = true;
-        try
+        // The event fires on the camera thread: the UI (status label, alert) must be touched on
+        // the main thread, and an exception escaping an async void handler aborts the process.
+        MainThread.BeginInvokeOnMainThread(async () =>
         {
-            await HandleAsync(value.Trim());
-        }
-        finally
-        {
-            _busy = false;
-        }
+            try
+            {
+                await HandleAsync(value.Trim());
+            }
+            catch (Exception)
+            {
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _busy, 0);
+            }
+        });
     }
 
     private async Task HandleAsync(string code)

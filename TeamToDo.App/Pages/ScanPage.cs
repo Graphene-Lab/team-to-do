@@ -110,14 +110,24 @@ public sealed class ScanPage : ContentPage
         }
     }
 
-    private async void OnDetected(object sender, BarcodeDetectionEventArgs e)
+    private void OnDetected(object sender, BarcodeDetectionEventArgs e)
     {
         if (_closed)
             return;
         var value = e?.Results?.FirstOrDefault()?.Value;
         if (string.IsNullOrWhiteSpace(value))
             return;
-        await CloseAsync(value);
+        // The event fires on the camera thread: navigation and the alert need the main thread.
+        MainThread.BeginInvokeOnMainThread(async () =>
+        {
+            try
+            {
+                await CloseAsync(value);
+            }
+            catch (Exception)
+            {
+            }
+        });
     }
 
     private async Task CloseAsync(string value, string message = null)
