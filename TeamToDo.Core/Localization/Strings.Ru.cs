@@ -283,6 +283,10 @@ internal static class StringsRu
         [L.ErrorDuplicateMember] = "Пользователь уже участник",
         [L.ErrorOwnerCannotBeRemoved] = "Владельца нельзя удалить",
         [L.ErrorTaskNotAccessible] = "У вас нет доступа к этой задаче",
-        [L.ErrorAlreadyScored] = "За эту задачу уже начислен балл Thank You"
+        [L.ErrorAlreadyScored] = "За эту задачу уже начислен балл Thank You",
+        [L.ScanTab] = "Сканировать",
+        [L.ScanPairingDone] = "PhoneMissionTool сопряжён",
+        [L.ScanPairingFailed] = "Ошибка сопряжения",
+        [L.ScanQrUnknown] = "Неизвестный QR-код"
     };
 }

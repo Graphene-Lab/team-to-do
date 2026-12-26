@@ -283,6 +283,10 @@ internal static class StringsFr
         [L.ErrorDuplicateMember] = "L'utilisateur est déjà membre",
         [L.ErrorOwnerCannotBeRemoved] = "Le propriétaire ne peut pas être retiré",
         [L.ErrorTaskNotAccessible] = "Vous n'avez pas accès à cette tâche",
-        [L.ErrorAlreadyScored] = "Un point Thank You a déjà été attribué pour cette tâche"
+        [L.ErrorAlreadyScored] = "Un point Thank You a déjà été attribué pour cette tâche",
+        [L.ScanTab] = "Scanner",
+        [L.ScanPairingDone] = "PhoneMissionTool appairé",
+        [L.ScanPairingFailed] = "Échec de l'appairage",
+        [L.ScanQrUnknown] = "Code QR non reconnu"
     };
 }

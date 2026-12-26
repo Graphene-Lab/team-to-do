@@ -283,6 +283,10 @@ internal static class StringsEn
         [L.ErrorDuplicateMember] = "The user is already a member",
         [L.ErrorOwnerCannotBeRemoved] = "The owner cannot be removed",
         [L.ErrorTaskNotAccessible] = "You do not have access to this task",
-        [L.ErrorAlreadyScored] = "A Thank You point has already been assigned for this task"
+        [L.ErrorAlreadyScored] = "A Thank You point has already been assigned for this task",
+        [L.ScanTab] = "Scan",
+        [L.ScanPairingDone] = "PhoneMissionTool paired",
+        [L.ScanPairingFailed] = "Pairing failed",
+        [L.ScanQrUnknown] = "Unrecognized QR code"
     };
 }

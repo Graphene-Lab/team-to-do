@@ -283,6 +283,10 @@ internal static class StringsIt
         [L.ErrorDuplicateMember] = "L'utente è già un membro",
         [L.ErrorOwnerCannotBeRemoved] = "Il proprietario non può essere rimosso",
         [L.ErrorTaskNotAccessible] = "Non hai accesso a questo task",
-        [L.ErrorAlreadyScored] = "Un punto Thank You è già stato assegnato per questo task"
+        [L.ErrorAlreadyScored] = "Un punto Thank You è già stato assegnato per questo task",
+        [L.ScanTab] = "Scansiona",
+        [L.ScanPairingDone] = "PhoneMissionTool abbinato",
+        [L.ScanPairingFailed] = "Abbinamento non riuscito",
+        [L.ScanQrUnknown] = "Codice QR non riconosciuto"
     };
 }

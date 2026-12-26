@@ -15,6 +15,16 @@ public abstract class PageBase : ContentPage
     {
         Title = title;
         BackgroundColor = Ui.Background;
+        // Settings live behind the gear in the top-right (the bottom-right tab is the QR scanner).
+        if (GetType() != typeof(ProfilePage) && GetType() != typeof(SetupPage))
+        {
+            ToolbarItems.Add(new ToolbarItem
+            {
+                IconImageSource = "settings_gear.png",
+                Text = AppServices.Current.Texts.Get(L.Settings),
+                Command = new Command(async () => await Shell.Current.Navigation.PushAsync(new ProfilePage()))
+            });
+        }
     }
 
     protected static AppServices App => AppServices.Current;

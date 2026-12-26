@@ -59,7 +59,10 @@ still outside the devices; leave it off and no notification leaves the app.
 - **Projects** with code, manager, status, period and progress; lists and tasks belong to a project.
 - Teams with roles, invite link to share, lists with drag-and-drop order, task templates.
 - **Contacts by QR code**: the profile page shows your contact card as a QR code, and another device adds
-  you by scanning it with the camera (Android, iOS, macOS; on Windows the code is pasted).
+  you by scanning it with the camera (Android, iOS, macOS; on Windows the code is pasted). The bottom-right
+  tab is the QR scanner (contact cards and the PhoneMissionTool pairing code `ttd-pair://host:port/token`,
+  for which the app posts its identity to the tool's local pairing listener); the settings are behind the
+  gear in the top-right.
 - Tasks with due date and time, **optional start date** (a multi-day period appears on every day of the
   calendar and in the `.ics` export), start visibility, priority, estimated minutes, multi-assignee state
   ("3 of 5 completed"), mandatory checklist, comments with mentions, attachments, voice notes, stopwatch,

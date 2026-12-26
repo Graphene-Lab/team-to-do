@@ -1,0 +1,181 @@
+namespace TeamToDo.App.Pages;
+
+using System.Net.Http;
+using System.Text;
+using System.Text.Json;
+using TeamToDo.App.Services;
+using TeamToDo.Core.Domain;
+using TeamToDo.Core.Localization;
+using TeamToDo.Core.Services;
+using ZXing.Net.Maui;
+using ZXing.Net.Maui.Controls;
+
+/// <summary>
+/// The bottom-right tab: the camera reads a QR code — a contact card (added to the address book)
+/// or a PhoneMissionTool pairing code (<c>ttd-pair://host:port/token</c>), in which case the app
+/// sends its own identity to the tool's local pairing listener. The gear in the top-right opens
+/// the settings.
+/// </summary>
+public sealed class ScanTabPage : ContentPage
+{
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(8) };
+    private readonly CameraBarcodeReaderView _camera;
+    private readonly Label _status;
+    private bool _busy;
+    private string _last;
+    private DateTime _lastAt = DateTime.MinValue;
+
+    public ScanTabPage()
+    {
+        var texts = AppServices.Current.Texts;
+        Title = texts.Get(L.ScanTab);
+        BackgroundColor = Ui.Background;
+
+        ToolbarItems.Add(new ToolbarItem
+        {
+            IconImageSource = "settings_gear.png",
+            Text = texts.Get(L.Settings),
+            Command = new Command(async () => await Shell.Current.Navigation.PushAsync(new ProfilePage()))
+        });
+
+        _camera = new CameraBarcodeReaderView
+        {
+            IsDetecting = true,
+            Options = new BarcodeReaderOptions
+            {
+                Formats = BarcodeFormat.QrCode,
+                AutoRotate = true,
+                TryHarder = true
+            }
+        };
+        _camera.BarcodesDetected += OnDetected;
+        _status = Ui.Caption(texts.Get(L.ScanHint));
+
+        var bottom = new VerticalStackLayout
+        {
+            Spacing = 8,
+            Padding = new Thickness(16, 12, 16, 20),
+            Children = { _status }
+        };
+
+        var grid = new Grid
+        {
+            RowDefinitions = { new RowDefinition(GridLength.Star), new RowDefinition(GridLength.Auto) }
+        };
+        grid.Add(_camera, 0, 0);
+        grid.Add(bottom, 0, 1);
+        Content = grid;
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        _ = EnsurePermissionAsync();
+    }
+
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        _camera.IsDetecting = false;
+    }
+
+    private async Task EnsurePermissionAsync()
+    {
+        var texts = AppServices.Current.Texts;
+        try
+        {
+            var status = await Permissions.CheckStatusAsync<Permissions.Camera>();
+            if (status != PermissionStatus.Granted)
+                status = await Permissions.RequestAsync<Permissions.Camera>();
+            if (status != PermissionStatus.Granted)
+            {
+                await DisplayAlertAsync(texts.Get(L.AppName), texts.Get(L.CameraUnavailable), texts.Get(L.Ok));
+                return;
+            }
+            _camera.IsDetecting = true;
+        }
+        catch (Exception)
+        {
+            await DisplayAlertAsync(texts.Get(L.AppName), texts.Get(L.CameraUnavailable), texts.Get(L.Ok));
+        }
+    }
+
+    private async void OnDetected(object sender, BarcodeDetectionEventArgs e)
+    {
+        if (_busy)
+            return;
+        var value = e?.Results?.FirstOrDefault()?.Value;
+        if (string.IsNullOrWhiteSpace(value))
+            return;
+        var now = DateTime.UtcNow;
+        if (value == _last && now - _lastAt < TimeSpan.FromSeconds(3))
+            return;
+        _last = value;
+        _lastAt = now;
+        _busy = true;
+        try
+        {
+            await HandleAsync(value.Trim());
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task HandleAsync(string code)
+    {
+        var texts = AppServices.Current.Texts;
+        var app = AppServices.Current;
+        try
+        {
+            if (code.StartsWith(ContactCard.Prefix, StringComparison.OrdinalIgnoreCase))
+            {
+                app.Service.AddContact(ContactCard.Parse(code));
+                _status.Text = texts.Get(L.ContactAdded);
+                await DisplayAlertAsync(texts.Get(L.AppName), texts.Get(L.ContactAdded), texts.Get(L.Ok));
+                return;
+            }
+
+            if (code.StartsWith("ttd-pair://", StringComparison.OrdinalIgnoreCase))
+            {
+                var ok = await PairAsync(code);
+                _status.Text = texts.Get(ok ? L.ScanPairingDone : L.ScanPairingFailed);
+                await DisplayAlertAsync(texts.Get(L.AppName), _status.Text, texts.Get(L.Ok));
+                return;
+            }
+
+            _status.Text = texts.Get(L.ScanQrUnknown);
+            await DisplayAlertAsync(texts.Get(L.AppName), _status.Text, texts.Get(L.Ok));
+        }
+        catch (DomainException exception)
+        {
+            await DisplayAlertAsync(texts.Get(L.AppName), texts.GetError(exception), texts.Get(L.Ok));
+        }
+        catch (Exception exception)
+        {
+            await DisplayAlertAsync(texts.Get(L.AppName), exception.Message, texts.Get(L.Ok));
+        }
+    }
+
+    /// <summary>Posts this device's identity to the PhoneMissionTool pairing listener named by the QR code.</summary>
+    private static async Task<bool> PairAsync(string code)
+    {
+        var uri = new Uri(code);
+        var token = uri.AbsolutePath.Trim('/');
+        var host = uri.Host.Contains(':') ? $"[{uri.Host}]" : uri.Host;
+        var port = uri.Port > 0 ? uri.Port : 80;
+        var app = AppServices.Current;
+        var me = app.Service.State.Me;
+        var payload = JsonSerializer.Serialize(new
+        {
+            userId = app.Service.MeId,
+            displayName = me?.DisplayName,
+            publicKey = me?.PublicKey,
+            entryPoint = app.Service.State.Settings.EntryPoint
+        });
+        using var response = await Http.PostAsync($"http://{host}:{port}/pair?t={Uri.EscapeDataString(token)}",
+            new StringContent(payload, Encoding.UTF8, "application/json"));
+        return response.IsSuccessStatusCode;
+    }
+}

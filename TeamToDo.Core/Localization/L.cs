@@ -213,6 +213,10 @@ public static class L
     public const string ScanQr = "ScanQr";
     public const string PasteCode = "PasteCode";
     public const string ScanHint = "ScanHint";
+    public const string ScanTab = "ScanTab";
+    public const string ScanPairingDone = "ScanPairingDone";
+    public const string ScanPairingFailed = "ScanPairingFailed";
+    public const string ScanQrUnknown = "ScanQrUnknown";
     public const string CameraUnavailable = "CameraUnavailable";
     public const string AddToCalendar = "AddToCalendar";
     public const string ExportCalendar = "ExportCalendar";

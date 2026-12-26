@@ -21,7 +21,11 @@ public sealed class AppShell : Shell
         tabs.Items.Add(Tab(texts.Get(L.Teams), typeof(TeamsPage), "tab_teams.png"));
         tabs.Items.Add(Tab(texts.Get(L.Inbox), typeof(InboxPage), "tab_inbox.png"));
         tabs.Items.Add(Tab(texts.Get(L.Notifications), typeof(AlertsPage), "tab_alerts.png"));
-        tabs.Items.Add(Tab(texts.Get(L.Settings), typeof(ProfilePage), "tab_profile.png"));
+        // Bottom-right: the QR scanner (contact cards and PhoneMissionTool pairing); settings are
+        // behind the gear in the top-right. Platforms without a camera handler keep the settings tab.
+        tabs.Items.Add(ScanPage.IsSupported
+            ? Tab(texts.Get(L.ScanTab), typeof(ScanTabPage), "tab_scan.png")
+            : Tab(texts.Get(L.Settings), typeof(ProfilePage), "tab_profile.png"));
         Items.Add(tabs);
     }
 
