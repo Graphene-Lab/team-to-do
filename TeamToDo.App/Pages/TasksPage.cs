@@ -30,7 +30,8 @@ public sealed class TasksPage : PageBase
         var bell = Ui.Button(unread > 0 ? "🔔 " + unread : "🔔", () => Navigate(new AlertsPage()), false);
         var calendarButton = Ui.Button("📅", () => Navigate(new CalendarPage()), false);
         calendarButton.WidthRequest = 46;
-        var chatButton = Ui.Button("💬", () => Navigate(new ChatsPage()), false);
+        var chatUnread = App.Service.UnreadDirectMessages();
+        var chatButton = Ui.Button(chatUnread > 0 ? "💬 " + chatUnread : "💬", () => Navigate(new ChatsPage()), false);
         chatButton.WidthRequest = 46;
         header.Add(Ui.Row(bell, calendarButton, chatButton), 1, 0);
 
