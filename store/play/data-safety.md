@@ -39,6 +39,12 @@
 - The version code comes from the tag: `v1.0.11` → versionName `1.0.11`, versionCode `10011`.
 
 ## Graphics (in `store/play/graphics/`)
-- `icon-512.png` — 512×512, 32-bit PNG, no transparency.
-- `feature-1024x500.png` — feature graphic.
-- `screenshots/phone-01..06.png` — 1080×1920 (9:16), from the app screens in `docs/screenshots/`.
+- `icon-512.png` — 512×512, 32-bit PNG, no transparency (from `source/team_to_do_ico.png`).
+- `feature-1024x500.png` — feature graphic (from `source/team_to_do_banner.png`).
+- `screenshots/en/phone-01..06.png` — 1080×1920 (9:16), captured on the Android emulator
+  (Pixel 7, API 35) with the app localised in English: Assigned to me, task detail, team, chat,
+  to accept, notifications. Used for the English (en-US) listing.
+- `screenshots/it/phone-01..06.png` — same screens, same order, with the app localised in Italian.
+  Used for the default (Italian) listing.
+- Listing texts (SEO): `store/play/listing-it.md` and `store/play/listing-en.md`; the GitHub link
+  is in the full description of both (Play allows links there, not in the name or short description).
