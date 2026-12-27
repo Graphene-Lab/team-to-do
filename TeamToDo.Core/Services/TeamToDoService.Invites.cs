@@ -97,7 +97,7 @@ public sealed partial class TeamToDoService
     /// <summary>
     /// Sends again the pending invitations whose retry time has come (all of them when
     /// <paramref name="force"/> is true, e.g. right after the device reconnects) and withdraws the
-    /// ones that expired. Returns the number of invitations sent.
+    /// ones that expired. Returns the number of invitations attempted.
     /// </summary>
     public int RetryPendingInvites(bool force = false)
     {
@@ -105,7 +105,7 @@ public sealed partial class TeamToDoService
             return 0;
 
         var now = _clock();
-        var sent = 0;
+        var attempted = 0;
         var changed = false;
         foreach (var invite in State.PendingInvites.ToList())
         {
@@ -123,16 +123,14 @@ public sealed partial class TeamToDoService
                 now - invite.LastSentUtc.Value < (invite.Attempts < 10 ? InviteFastRetry : InviteSlowRetry))
                 continue;
 
-            if (SendInvite(team, membership, invite))
-            {
-                sent++;
-                changed = true;
-            }
+            SendInvite(team, membership, invite);
+            attempted++;
+            changed = true;
         }
 
         if (changed)
             Persist();
-        return sent;
+        return attempted;
     }
 
     private void WithdrawInvite(TeamInvite invite, Membership membership)
