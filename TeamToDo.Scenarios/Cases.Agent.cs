@@ -55,6 +55,35 @@ internal static partial class Cases
                 a.UserId == "9" && a.State == AssignmentState.Accepted), "accettato");
         });
 
+        yield return new("AG04", "Agente", "Uno snapshot arrivato prima del team crea comunque team, membri e task", () =>
+        {
+            using var h = Harness.Create();
+            var agent = h.AddPeer("9", "PUB-9", "Steward");
+            var team = h.A.CreateTeam("Casa", TeamMode.Simple);
+            var list = h.A.CreateList(team.TeamId, "Backlog");
+            var task = h.A.CreateTask(team.TeamId, list.ListId, "Solo snapshot", dueAt: h.Clock.Now.AddDays(1),
+                assigneeIds: new[] { "9" });
+            var snapshot = new SyncSnapshotPayload
+            {
+                Teams = new List<Team> { team },
+                Memberships = new List<Membership>
+                {
+                    h.A.State.Memberships.First(m => m.TeamId == team.TeamId && m.UserId == h.A.MeId),
+                    new Membership
+                    {
+                        TeamId = team.TeamId, UserId = "9", PublicKey = "PUB-9", DisplayName = "Steward",
+                        Role = TeamRole.Member, Status = MembershipStatus.Active
+                    }
+                },
+                Lists = new List<TaskList> { list },
+                Tasks = new List<TaskItem> { task }
+            };
+            h.SendRaw(h.A, "9", Command.SyncSnapshot, snapshot);
+            h.Wait(() => agent.State.Tasks.Any(t => t.TaskId == task.TaskId), "task dallo snapshot");
+            Assert(agent.State.Memberships.Any(m => m.TeamId == team.TeamId && m.UserId == "9" &&
+                                                    m.Status == MembershipStatus.Active), "membro dallo snapshot");
+        });
+
         yield return new("AG03", "Agente", "Il nuovo nome dell'agent rinomina anche il contatto", () =>
         {
             using var h = Harness.Create();

@@ -533,6 +533,9 @@ public sealed partial class TeamToDoService
             if (existing == null)
             {
                 State.Teams.Add(team);
+                // The sender's own membership goes in with the team: without it the membership and
+                // task loops below would reject the whole snapshot when it arrives before TeamUpsert.
+                UpsertMembership(claim);
                 continue;
             }
 

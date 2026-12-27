@@ -139,4 +139,5 @@ Il comando rigenera questo piano e il file `test-report.md` con l'esito.
 | PR09 | Modalità impiegato | In modalità impiegato non si assegnano task e si esce solo col PIN |
 | AG01 | Agente | L'abbinamento aggiunge l'agent come contatto e membro attivo dei miei team |
 | AG02 | Agente | Il task assegnato all'agent gli arriva e lui lo accetta |
+| AG04 | Agente | Uno snapshot arrivato prima del team crea comunque team, membri e task |
 | AG03 | Agente | Il nuovo nome dell'agent rinomina anche il contatto |
