@@ -41,7 +41,7 @@ public sealed class Team
     public TeamMode Mode { get; set; } = TeamMode.Simple;
     public string InviteLink { get; set; }
     public bool InviteEmailEnabled { get; set; } = true;
-    public string Color { get; set; } = "#4A90E2";
+    public string Color { get; set; } = TeamColors.Default;
     /// <summary>Team switches that make some permissions configurable (specification §5).</summary>
     public TeamPolicy Policy { get; set; } = new();
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;

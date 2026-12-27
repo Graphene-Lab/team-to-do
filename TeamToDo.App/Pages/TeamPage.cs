@@ -21,6 +21,7 @@ public sealed class TeamPage : PageBase
         if (team == null)
             return Scroll(Ui.Label(T.Get(L.ErrorNotFound), 14, false, Ui.Danger));
 
+        BackgroundColor = Ui.TeamColor(team.Color);
         var me = App.Service.Members(_teamId).FirstOrDefault(x => x.UserId == App.Service.MeId);
         var isAdmin = me?.Role is TeamRole.Owner or TeamRole.Admin;
 
@@ -30,8 +31,7 @@ public sealed class TeamPage : PageBase
             Children =
             {
                 Ui.Label(team.Name, 24, true),
-                Ui.Caption((team.Mode == TeamMode.Workflow ? T.Get(L.ModeWorkflow) : T.Get(L.ModeSimple)) +
-                           " · " + T.Get(L.TeamColor) + " " + team.Color)
+                Ui.Caption(team.Mode == TeamMode.Workflow ? T.Get(L.ModeWorkflow) : T.Get(L.ModeSimple))
             }
         };
 

@@ -79,19 +79,7 @@ public static class Widgets
             Children = { header, subtitle, due, badges }
         };
 
-        var row = new Grid
-        {
-            ColumnDefinitions =
-            {
-                new ColumnDefinition(GridLength.Auto),
-                new ColumnDefinition(GridLength.Star)
-            },
-            ColumnSpacing = 10
-        };
-        row.Add(Ui.TeamBar(team?.Color), 0, 0);
-        row.Add(content, 1, 0);
-
-        var card = Ui.Card(row);
+        var card = Ui.TeamCard(team?.Color, content);
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => onTap();
         card.GestureRecognizers.Add(tap);

@@ -27,7 +27,7 @@ public sealed partial class TeamToDoService
             Name = name.Trim(),
             OwnerId = MeId,
             Mode = mode,
-            Color = string.IsNullOrWhiteSpace(color) ? "#4A90E2" : color,
+            Color = string.IsNullOrWhiteSpace(color) ? TeamColors.Default : TeamColors.Normalize(color),
             CreatedUtc = _clock(),
             UpdatedUtc = _clock()
         };
@@ -60,7 +60,7 @@ public sealed partial class TeamToDoService
             team.Name = name.Trim();
         team.Mode = mode;
         if (!string.IsNullOrWhiteSpace(color))
-            team.Color = color;
+            team.Color = TeamColors.Normalize(color);
         if (policy != null)
             team.Policy = policy;
         team.UpdatedUtc = _clock();

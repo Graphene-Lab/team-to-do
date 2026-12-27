@@ -1,5 +1,7 @@
 ﻿namespace TeamToDo.App.Services;
 
+using TeamToDo.Core.Domain;
+
 /// <summary>Small factory of the visual elements, to keep the pages compact.</summary>
 public static class Ui
 {
@@ -90,13 +92,16 @@ public static class Ui
         };
     }
 
-    public static Border TeamBar(string color) => new()
+    /// <summary>Card painted with the pastel colour of a team (the background of the team's items).</summary>
+    public static Border TeamCard(string teamColor, params View[] children)
     {
-        BackgroundColor = ParseColor(color),
-        StrokeThickness = 0,
-        WidthRequest = 5,
-        StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 3 }
-    };
+        var card = Card(children);
+        card.BackgroundColor = TeamColor(teamColor);
+        return card;
+    }
+
+    /// <summary>Team colour to paint with: a legacy saturated colour becomes its pastel.</summary>
+    public static Color TeamColor(string teamColor) => ParseColor(TeamColors.Normalize(teamColor));
 
     public static Color ParseColor(string value)
     {

@@ -129,7 +129,7 @@ public sealed partial class TeamToDoService
         task != null && task.State == TaskState.Approved && task.CreatedBy == MeId;
 
     /// <summary>Colour of the team used for the border of the task in "My Tasks" (specification §4.2).</summary>
-    public string TeamColourOf(TaskItem task) => TeamOf(task)?.Color ?? "#4A90E2";
+    public string TeamColourOf(TaskItem task) => TeamColors.Normalize(TeamOf(task)?.Color);
 
     /// <summary>True when the task is due soon, used to highlight it.</summary>
     public bool IsDueSoon(TaskItem task, TimeSpan? window = null)

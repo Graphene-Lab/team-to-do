@@ -26,6 +26,8 @@ public sealed class TaskPage : PageBase
         Title = task.Title;
 
         var team = App.Service.TeamOf(task);
+        if (team != null)
+            BackgroundColor = Ui.TeamColor(team.Color);
         var list = App.Service.ListOf(task);
         var membership = App.Service.Members(task.TeamId).FirstOrDefault(x => x.UserId == App.Service.MeId);
         var isAdmin = membership?.Role is TeamRole.Owner or TeamRole.Admin;

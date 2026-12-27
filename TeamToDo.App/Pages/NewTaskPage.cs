@@ -39,19 +39,16 @@ public sealed class NewTaskPage : PageBase
     {
         var teams = App.Service.Teams().ToList();
         if (teams.Count == 0)
-            return Scroll(Ui.Label(T.Get(L.NoTeams), 14, false, Ui.Muted));
+        {
+            return Scroll(
+                Ui.Label(T.Get(L.NewTask), 24, true),
+                Ui.Card(Ui.Label(T.Get(L.NoTeams), 14, false, Ui.Muted)),
+                Ui.Button(T.Get(L.CreateTeam), () => Navigate(new TeamsPage())));
+        }
 
         _teamId ??= teams[0].TeamId;
         var team = teams.FirstOrDefault(x => x.TeamId == _teamId) ?? teams[0];
         _teamId = team.TeamId;
-
-        var lists = App.Service.Lists(_teamId).ToList();
-        if (lists.Count == 0)
-            return Scroll(Ui.Label(T.Get(L.NoLists), 14, false, Ui.Muted));
-        if (_listId == null || lists.All(x => x.ListId != _listId))
-            _listId = lists[0].ListId;
-
-        var members = App.Service.Members(_teamId).Where(x => x.UserId != App.Service.MeId).ToList();
 
         var teamPicker = Ui.Picker(teams.Select(x => x.Name),
             Math.Max(0, teams.FindIndex(x => x.TeamId == _teamId)), index =>
@@ -61,6 +58,26 @@ public sealed class NewTaskPage : PageBase
                 _selected.Clear();
                 Rebuild();
             });
+
+        var lists = App.Service.Lists(_teamId).ToList();
+        if (lists.Count == 0)
+        {
+            // A team without lists must not leave the page with nothing to do: the team can be
+            // switched here and its first list created on the spot.
+            return Scroll(
+                Ui.Label(T.Get(L.NewTask), 24, true),
+                Ui.Card(
+                    Ui.Caption(T.Get(L.Teams)), teamPicker,
+                    Ui.Label(T.Get(L.NoLists), 14, false, Ui.Muted),
+                    Ui.Button(T.Get(L.NewList), () => _ = CreateListAsync())),
+                Ui.Button(T.Get(L.Cancel), () => _ = Navigation.PopAsync(), false));
+        }
+
+        if (_listId == null || lists.All(x => x.ListId != _listId))
+            _listId = lists[0].ListId;
+
+        var members = App.Service.Members(_teamId).Where(x => x.UserId != App.Service.MeId).ToList();
+
         var listPicker = Ui.Picker(lists.Select(x => x.Name),
             Math.Max(0, lists.FindIndex(x => x.ListId == _listId)), index => _listId = lists[index].ListId);
         var priorityPicker = Ui.Picker(new[] { T.Get(L.Low), T.Get(L.Medium), T.Get(L.High), T.Get(L.Urgent) },
@@ -249,6 +266,16 @@ public sealed class NewTaskPage : PageBase
                         Rebuild();
                     }, false))),
             create);
+    }
+
+    private async Task CreateListAsync()
+    {
+        var name = await Prompt(T.Get(L.NewList), T.Get(L.ListName), T.Get(L.Create), T.Get(L.Cancel));
+        if (string.IsNullOrWhiteSpace(name))
+            return;
+        if (!await Guard(() => App.Service.CreateList(_teamId, name)))
+            return;
+        Rebuild();
     }
 
     private async Task AddSubtaskAsync()

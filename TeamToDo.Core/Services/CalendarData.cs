@@ -50,5 +50,5 @@ public static class CalendarData
 
     /// <summary>Colour of the team of a task, used for the calendar event.</summary>
     public static string TeamColour(TaskItem task, Team team) =>
-        string.IsNullOrWhiteSpace(team?.Color) ? "#4A90E2" : team.Color;
+        TeamColors.Normalize(team?.Color);
 }

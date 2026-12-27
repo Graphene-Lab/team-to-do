@@ -32,31 +32,11 @@ public sealed class TeamsPage : PageBase
         foreach (var team in teams)
         {
             var members = App.Service.Members(team.TeamId).Count;
-            var card = Ui.Card(
-                new Grid
-                {
-                    ColumnDefinitions =
-                    {
-                        new ColumnDefinition(GridLength.Auto),
-                        new ColumnDefinition(GridLength.Star)
-                    },
-                    ColumnSpacing = 10,
-                    Children =
-                    {
-                        Ui.TeamBar(team.Color),
-                        new VerticalStackLayout
-                        {
-                            Spacing = 2,
-                            Children =
-                            {
-                                Ui.Label(team.Name, 17, true),
-                                Ui.Caption((team.Mode == TeamMode.Workflow ? T.Get(L.ModeWorkflow) : T.Get(L.ModeSimple)) +
-                                           " · " + members + " " +
-                                           (members == 1 ? T.Get(L.Member).ToLowerInvariant() : T.Get(L.Members).ToLowerInvariant()))
-                            }
-                        }
-                    }
-                });
+            var card = Ui.TeamCard(team.Color,
+                Ui.Label(team.Name, 17, true),
+                Ui.Caption((team.Mode == TeamMode.Workflow ? T.Get(L.ModeWorkflow) : T.Get(L.ModeSimple)) +
+                           " · " + members + " " +
+                           (members == 1 ? T.Get(L.Member).ToLowerInvariant() : T.Get(L.Members).ToLowerInvariant())));
             var tap = new TapGestureRecognizer();
             var teamId = team.TeamId;
             tap.Tapped += (_, _) => Navigate(new TeamPage(teamId));
@@ -92,26 +72,26 @@ public sealed class TeamsPage : PageBase
     /// <summary>Shows the colours as swatches, not as hexadecimal codes.</summary>
     private async Task<string> PickColorAsync()
     {
-        var colors = new[] { "#2E7D5B", "#4A90E2", "#B3261E", "#8D6E00", "#6A1B9A", "#00838F" };
+        var colors = TeamColors.Palette;
         var completion = new TaskCompletionSource<string>();
 
         var grid = new Grid { ColumnSpacing = 16, RowSpacing = 16, HorizontalOptions = LayoutOptions.Center };
-        for (var i = 0; i < 3; i++)
+        for (var i = 0; i < 4; i++)
             grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
         for (var i = 0; i < 2; i++)
             grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
 
-        for (var i = 0; i < colors.Length; i++)
+        for (var i = 0; i < colors.Count; i++)
         {
             var hex = colors[i];
             var swatch = new Border
             {
-                BackgroundColor = Ui.ParseColor(hex),
-                WidthRequest = 72,
-                HeightRequest = 72,
-                Stroke = Colors.White,
-                StrokeThickness = 3,
-                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 36 }
+                BackgroundColor = Ui.TeamColor(hex),
+                WidthRequest = 64,
+                HeightRequest = 64,
+                Stroke = Color.FromArgb("#B0BEC5"),
+                StrokeThickness = 2,
+                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 32 }
             };
             var tap = new TapGestureRecognizer();
             tap.Tapped += async (_, _) =>
