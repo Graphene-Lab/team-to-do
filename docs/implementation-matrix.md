@@ -176,6 +176,7 @@ reputation). Verified by `§5 permission matrix`.
 | Maximum duration of a voice note (30 s, "should") | Implemented as `VoiceNoteMaxSeconds`, enforced by the domain | — |
 | Automatic discovery of the teams after a recovery on a new device | The team index lives in the local state; the cloud storage of CloudBox is per-user and requires the server QR | Join each team again with its invite link: the owner answers with `SyncSnapshot` and the data is restored |
 | Delivery to an offline user | Measured on the production hub: the router does not deliver spooled packets (a probe was still undelivered after 200 s), so the application sends directly and the outbox keeps a packet only while the device is reconnecting (two minutes) | Both users must be online; the sender retries three times; a direct add from contacts is kept and retried until the contact's app answers (up to 50 attempts or 12 hours) |
+| Devices whose clocks differ | A task copy carries the `UpdatedUtc` of the device that wrote it and `ApplyTaskUpsert` keeps the newer copy (`task.UpdatedUtc < existing.UpdatedUtc` is dropped), so a device whose clock runs ahead wins over one that runs behind; there is no server time to arbitrate | Keep the device clocks synchronised (automatic time); the collections a copy does not carry (comments, attachments, subtasks, history) are merged anyway (`MergeTaskCollections`) |
 
 ## Completeness pass (this round)
 
