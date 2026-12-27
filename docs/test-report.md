@@ -1,6 +1,6 @@
 # Report dei test — Team To Do
 
-- Data: 2026-12-27 00:37:06
+- Data: 2026-12-27 00:57:17
 - Ambiente: Microsoft Windows NT 10.0.26300.0 · .NET 10.0.16
 - Controlli: 126 · passati 126 · falliti 0
 - Esito: **superato**

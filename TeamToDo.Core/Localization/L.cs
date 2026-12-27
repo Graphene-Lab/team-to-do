@@ -317,4 +317,9 @@ public static class L
     public const string ErrorOwnerCannotBeRemoved = "ErrorOwnerCannotBeRemoved";
     public const string ErrorTaskNotAccessible = "ErrorTaskNotAccessible";
     public const string ErrorAlreadyScored = "ErrorAlreadyScored";
+
+    // Agent progress comments (PhoneMissionTool)
+    public const string AgentUpdateHeader = "AgentUpdateHeader";
+    public const string AgentCompletedHeader = "AgentCompletedHeader";
+    public const string AgentFailedHeader = "AgentFailedHeader";
 }

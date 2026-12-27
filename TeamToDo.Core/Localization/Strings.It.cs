@@ -287,6 +287,9 @@ internal static class StringsIt
         [L.ScanTab] = "Scansiona",
         [L.ScanPairingDone] = "PhoneMissionTool abbinato",
         [L.ScanPairingFailed] = "Abbinamento non riuscito",
-        [L.ScanQrUnknown] = "Codice QR non riconosciuto"
+        [L.ScanQrUnknown] = "Codice QR non riconosciuto",
+        [L.AgentUpdateHeader] = "Aggiornamento dell'agent ({0})",
+        [L.AgentCompletedHeader] = "L'agent ha concluso il task ({0})",
+        [L.AgentFailedHeader] = "L'agent si è fermato ({0})"
     };
 }

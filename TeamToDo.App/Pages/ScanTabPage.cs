@@ -189,7 +189,8 @@ public sealed class ScanTabPage : ContentPage
             userId = app.Service.MeId,
             displayName = me?.DisplayName,
             publicKey = me?.PublicKey,
-            entryPoint = app.Service.State.Settings.EntryPoint
+            entryPoint = app.Service.State.Settings.EntryPoint,
+            language = Localizer.Code(app.Service.State.Settings.Language)
         });
         using var response = await Http.PostAsync($"http://{host}:{port}/pair?t={Uri.EscapeDataString(token)}",
             new StringContent(payload, Encoding.UTF8, "application/json"));

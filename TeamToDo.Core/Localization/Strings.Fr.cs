@@ -287,6 +287,9 @@ internal static class StringsFr
         [L.ScanTab] = "Scanner",
         [L.ScanPairingDone] = "PhoneMissionTool appairé",
         [L.ScanPairingFailed] = "Échec de l'appairage",
-        [L.ScanQrUnknown] = "Code QR non reconnu"
+        [L.ScanQrUnknown] = "Code QR non reconnu",
+        [L.AgentUpdateHeader] = "Mise à jour de l'agent ({0})",
+        [L.AgentCompletedHeader] = "L'agent a terminé la tâche ({0})",
+        [L.AgentFailedHeader] = "L'agent s'est arrêté ({0})"
     };
 }
