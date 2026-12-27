@@ -353,6 +353,16 @@ public static class L
     public const string HistoryVoiceNoteAdded = "HistoryVoiceNoteAdded";
     public const string HistoryThankYou = "HistoryThankYou";
 
+    // Direct add of a known contact to a team
+    public const string AddFromContacts = "AddFromContacts";
+    public const string InvitePending = "InvitePending";
+    public const string NoAddableContacts = "NoAddableContacts";
+    public const string MemberAdded = "MemberAdded";
+    public const string InviteSent = "InviteSent";
+    public const string SendInviteLink = "SendInviteLink";
+    public const string JoinFromChat = "JoinFromChat";
+    public const string InviteNotDelivered = "InviteNotDelivered";
+
     // Agent progress comments (PhoneMissionTool)
     public const string AgentUpdateHeader = "AgentUpdateHeader";
     public const string AgentCompletedHeader = "AgentCompletedHeader";

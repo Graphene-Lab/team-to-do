@@ -171,7 +171,7 @@ public sealed class TaskPage : PageBase
                 var body = _comment;
                 _comment = null;
                 var mentions = App.Service.Members(task.TeamId)
-                    .Where(m => !string.IsNullOrEmpty(m.DisplayName) &&
+                    .Where(m => m.Status == MembershipStatus.Active && !string.IsNullOrEmpty(m.DisplayName) &&
                                 body != null && body.Contains("@" + m.DisplayName, StringComparison.OrdinalIgnoreCase))
                     .Select(m => m.UserId).ToList();
                 App.Service.AddComment(_taskId, body, mentions);
@@ -332,7 +332,7 @@ public sealed class TaskPage : PageBase
     private async Task TransferAsync(TaskItem task)
     {
         var members = App.Service.Members(task.TeamId)
-            .Where(x => x.UserId != App.Service.MeId &&
+            .Where(x => x.Status == MembershipStatus.Active && x.UserId != App.Service.MeId &&
                         task.Assignments.All(a => a.UserId != x.UserId || a.State == AssignmentState.Rejected))
             .ToList();
         if (members.Count == 0)

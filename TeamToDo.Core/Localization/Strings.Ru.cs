@@ -324,6 +324,14 @@ internal static class StringsRu
         [L.HistoryCommentAdded] = "Добавлен комментарий",
         [L.HistoryAttachmentAdded] = "Добавлено вложение",
         [L.HistoryVoiceNoteAdded] = "Добавлена голосовая заметка",
-        [L.HistoryThankYou] = "Баллы благодарности"
+        [L.HistoryThankYou] = "Баллы благодарности",
+        [L.AddFromContacts] = "Добавить из контактов",
+        [L.InvitePending] = "Ожидает подтверждения",
+        [L.NoAddableContacts] = "Нет контактов для добавления: поделитесь ссылкой-приглашением или отсканируйте QR-код",
+        [L.MemberAdded] = "Контакт добавлен: {0}",
+        [L.InviteSent] = "Приглашение отправлено: {0}",
+        [L.SendInviteLink] = "Отправить ссылку-приглашение",
+        [L.JoinFromChat] = "Присоединиться к команде",
+        [L.InviteNotDelivered] = "Приглашение для {0} не доставлено: отправьте ссылку-приглашение"
     };
 }

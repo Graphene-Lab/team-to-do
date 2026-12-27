@@ -456,6 +456,8 @@ public sealed partial class TeamToDoService : IDisposable
                 ApplySyncSnapshot(envelope.PayloadAs<SyncSnapshotPayload>(), envelope);
                 break;
             case Command.Ack:
+                ApplyAck(envelope.PayloadAs<AckPayload>(), envelope);
+                break;
             case Command.Error:
                 break;
             default:
@@ -511,6 +513,7 @@ public sealed partial class TeamToDoService : IDisposable
         State.ThankYouPoints.Clear();
         State.Broadcasts.Clear();
         State.DirectMessages.Clear();
+        State.PendingInvites.Clear();
         State.KnownUsers.Clear();
         State.ProcessedMessages.Clear();
         State.Settings = new AppSettings();

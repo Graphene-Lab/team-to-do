@@ -15,6 +15,7 @@ public sealed partial class TeamToDoService
     public int Tick(DateTime now)
     {
         var changes = ProcessPending();
+        changes += RetryPendingInvites();
 
         foreach (var task in State.Tasks.ToList())
         {

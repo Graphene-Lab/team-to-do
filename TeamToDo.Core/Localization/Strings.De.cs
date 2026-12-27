@@ -324,6 +324,14 @@ internal static class StringsDe
         [L.HistoryCommentAdded] = "Kommentar hinzugefügt",
         [L.HistoryAttachmentAdded] = "Anhang hinzugefügt",
         [L.HistoryVoiceNoteAdded] = "Sprachnotiz hinzugefügt",
-        [L.HistoryThankYou] = "Dankeschön-Punkte"
+        [L.HistoryThankYou] = "Dankeschön-Punkte",
+        [L.AddFromContacts] = "Aus Kontakten hinzufügen",
+        [L.InvitePending] = "Wartet auf Bestätigung",
+        [L.NoAddableContacts] = "Kein Kontakt zum Hinzufügen: teile den Einladungslink oder scanne einen QR-Code",
+        [L.MemberAdded] = "Kontakt hinzugefügt: {0}",
+        [L.InviteSent] = "Einladung an {0} gesendet",
+        [L.SendInviteLink] = "Einladungslink senden",
+        [L.JoinFromChat] = "Team beitreten",
+        [L.InviteNotDelivered] = "Einladung an {0} nicht zugestellt: sende den Einladungslink"
     };
 }

@@ -61,6 +61,23 @@ public sealed class Membership
     public DateTime? JoinedUtc { get; set; }
 }
 
+/// <summary>
+/// A direct invitation to a contact already in the address book: the owner added the contact to the
+/// team without an invite link, and the invitation is kept until the contact's app acknowledges it
+/// (the router does not keep packets for a device that is off, so it is sent again until then).
+/// </summary>
+public sealed class TeamInvite
+{
+    public string InviteId { get; set; } = Ids.New();
+    public string TeamId { get; set; }
+    public string UserId { get; set; }
+    public DateTime CreatedUtc { get; set; }
+    public DateTime? LastSentUtc { get; set; }
+    public int Attempts { get; set; }
+    /// <summary>Identifier of the last invitation envelope sent: the contact's acknowledgment answers it.</summary>
+    public string LastMessageId { get; set; }
+}
+
 /// <summary>A list of tasks inside a team (specification §4.4).</summary>
 public sealed class TaskList
 {

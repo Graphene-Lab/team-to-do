@@ -119,6 +119,26 @@ invitee                         owner                          other members
   |<-- MembershipChanged ----------|                                   |
 ```
 
+### Direct add (contact already in the address book)
+
+```
+owner                                 contact (may be offline)
+  | AddMember(team, userId)            |
+  |-- TeamUpsert(team) --------------->|
+  |-- MembershipChanged(INVITED) ----->|  accepts at once -> ACTIVE
+  |-- SyncSnapshot(team) ------------->|
+  |<-- Ack(MembershipChanged id) ------|
+  | ACTIVE, MembershipChanged to the active members
+```
+
+Only the owner can do it: the contact's app accepts a team it does not know only from its owner
+(`ApplyTeamUpsert` checks `team.OwnerId == SenderId`). The router does not keep packets for a device
+that is off, so the invitation is stored in `TeamToDoState.PendingInvites` and sent again: every 60 s
+for the first ten attempts, then every 10 minutes, up to 50 attempts or 12 hours. When the limits are
+reached the invitation is withdrawn (`MembershipRemoved`) and the owner gets an `InviteNotDelivered`
+notification. An admin who is not the owner sends the invite link instead (`InviteByChat`), and the
+recipient accepts it from the chat (`JoinTeam`).
+
 ### Workflow task
 
 ```

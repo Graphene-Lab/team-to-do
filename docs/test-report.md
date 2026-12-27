@@ -1,8 +1,8 @@
 # Report dei test — Team To Do
 
-- Data: 2026-12-27 09:43:18
+- Data: 2026-12-27 12:31:35
 - Ambiente: Microsoft Windows NT 10.0.26300.0 · .NET 10.0.16
-- Controlli: 136 · passati 136 · falliti 0
+- Controlli: 141 · passati 141 · falliti 0
 - Esito: **superato**
 
 | ID | Area | Cosa si verifica | Esito | Dettaglio |
@@ -143,6 +143,11 @@
 | OR01 | Chat | Un comando arrivato prima del task viene applicato quando il task arriva | ✅ |  |
 | MR01 | Chat | Un TaskUpsert non cancella i commenti arrivati dopo la sua costruzione | ✅ |  |
 | AG08 | Agente | Un doppio completamento di un task ricorrente non crea due cloni | ✅ |  |
+| IN01 | Inviti | Il proprietario aggiunge un contatto conosciuto: entra nel team e conferma | ✅ |  |
+| IN02 | Inviti | Contatto offline: l'invito resta in attesa e riparte alla riconnessione | ✅ |  |
+| IN03 | Inviti | Un admin non può aggiungere direttamente: manda il link di invito in chat | ✅ |  |
+| IN04 | Inviti | Invito mai confermato: scade, il membro viene tolto e l'owner è avvisato | ✅ |  |
+| IN05 | Inviti | L'agent abbinato si aggiunge dai contatti come un membro qualsiasi | ✅ |  |
 
 ## Note
 

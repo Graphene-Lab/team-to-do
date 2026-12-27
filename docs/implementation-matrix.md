@@ -75,6 +75,7 @@ reputation). Verified by `§5 permission matrix`.
 | Flow | Code | Verification |
 |---|---|---|
 | Create team, invite, join | `CreateTeam`, `GetInviteLink`, `JoinTeam` | `§4.2`, protocol end-to-end |
+| Add a known contact directly (owner), invite link in chat (admin) | `AddableContacts`, `AddMember`, `InviteByChat`, `RetryPendingInvites` | `IN01`–`IN05` |
 | Create list, reorder, archive | `CreateList`, `ReorderLists`, `ArchiveList` | `AC-02` |
 | Create and send task, mode A and B | `CreateTask` | `AC-02`, `AC-03` |
 | Transfer | `TransferTask` | `§7.5` |
@@ -174,7 +175,7 @@ reputation). Verified by `§5 permission matrix`.
 | OAuth consent flow for Google Calendar | Needs an application registration and a client secret | Paste an access token in the settings |
 | Maximum duration of a voice note (30 s, "should") | Implemented as `VoiceNoteMaxSeconds`, enforced by the domain | — |
 | Automatic discovery of the teams after a recovery on a new device | The team index lives in the local state; the cloud storage of CloudBox is per-user and requires the server QR | Join each team again with its invite link: the owner answers with `SyncSnapshot` and the data is restored |
-| Delivery to an offline user | Measured on the production hub: the router does not deliver spooled packets (a probe was still undelivered after 200 s), so the application sends directly and the outbox keeps a packet only while the device is reconnecting (two minutes) | Both users must be online; the sender retries three times |
+| Delivery to an offline user | Measured on the production hub: the router does not deliver spooled packets (a probe was still undelivered after 200 s), so the application sends directly and the outbox keeps a packet only while the device is reconnecting (two minutes) | Both users must be online; the sender retries three times; a direct add from contacts is kept and retried until the contact's app answers (up to 50 attempts or 12 hours) |
 
 ## Completeness pass (this round)
 
@@ -263,3 +264,18 @@ dotnet build TeamToDo\TeamToDo.Core\TeamToDo.Core.csproj                        
 dotnet build TeamToDo\TeamToDo.App\TeamToDo.App.csproj -f net11.0-windows10.0.19041.0 → 0 errors
 dotnet run --project TeamToDo\TeamToDo.SelfCheck\TeamToDo.SelfCheck.csproj      → 31 passed, 0 failed
 ```
+
+## Direct add round (2026-12-27)
+
+| Item | Code |
+|---|---|
+| Contacts already in the address book that are not members of the team | `TeamToDoService.AddableContacts(teamId)` |
+| Direct add by the owner: invited membership, team + membership + snapshot sent to the contact | `TeamToDoService.AddMember(teamId, userId)` (`TeamToDoService.Invites.cs`), `TeamToDoState.PendingInvites`, `TeamInvite` |
+| The contact's app accepts the invitation at once and acknowledges it | `ApplyMembershipChanged` (own membership `INVITED` → `ACTIVE`, `Ack`), `ApplyAck` (owner sets `ACTIVE` on the `Ack` matching the invitation) |
+| Retry until acknowledged: 60 s for ten attempts, then 10 min; withdrawn after 50 attempts or 12 h | `RetryPendingInvites` (from `Tick` and `RequestSync`), `WithdrawInvite`, notification `InviteNotDelivered` |
+| Admin who is not the owner sends the invite link in chat; the recipient joins from the chat | `InviteByChat(teamId, userId)`, `ChatPage` "Join the team" button |
+| Team page: "Add from contacts" (owner) / "Send invite link" (admin), pending members marked "Waiting for confirmation" | `TeamPage`, `AddMemberPage` |
+| Snapshot built before the acceptance does not downgrade my own active membership | `ApplySyncSnapshot` guard |
+| Removing a member drops a pending invitation | `RemoveMember` |
+| Strings in the six languages | `L.AddFromContacts`, `InvitePending`, `NoAddableContacts`, `MemberAdded`, `InviteSent`, `SendInviteLink`, `JoinFromChat`, `InviteNotDelivered` |
+| Scenarios | `IN01`–`IN05` in `TeamToDo.Scenarios/Cases.Invites.cs` |

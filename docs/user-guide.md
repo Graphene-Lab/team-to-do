@@ -43,6 +43,8 @@ A team has three roles: **Owner**, **Admin** and **Member**. Owners and admins c
 
 To invite someone, open the team and copy or share the **Invite link**: the other person pastes it in **Teams → Join team**. On joining, they receive a copy of the team data.
 
+If the person is already one of your **contacts** (address book), the owner can add them directly: in the **Members** card tap **Add from contacts**, search the name and tap **Add contact**. The team arrives in their app; until their device confirms, the member is shown as **Waiting for confirmation** and the invitation is sent again (for up to 12 hours). An admin who is not the owner finds **Send invite link** instead: the link reaches the contact in the chat, where they tap **Join the team** under the message.
+
 Each team runs in one of two modes chosen at creation:
 
 - **Simple** — direct assignment: the task goes straight into the assignee's list with no formal acceptance. The due date is optional and approval is not required.

@@ -324,6 +324,14 @@ internal static class StringsFr
         [L.HistoryCommentAdded] = "Commentaire ajouté",
         [L.HistoryAttachmentAdded] = "Pièce jointe ajoutée",
         [L.HistoryVoiceNoteAdded] = "Note vocale ajoutée",
-        [L.HistoryThankYou] = "Points de remerciement"
+        [L.HistoryThankYou] = "Points de remerciement",
+        [L.AddFromContacts] = "Ajouter depuis les contacts",
+        [L.InvitePending] = "En attente de confirmation",
+        [L.NoAddableContacts] = "Aucun contact à ajouter : partagez le lien d'invitation ou scannez un code QR",
+        [L.MemberAdded] = "Contact ajouté : {0}",
+        [L.InviteSent] = "Invitation envoyée à {0}",
+        [L.SendInviteLink] = "Envoyer le lien d'invitation",
+        [L.JoinFromChat] = "Rejoindre l'équipe",
+        [L.InviteNotDelivered] = "Invitation à {0} non remise : envoyez le lien d'invitation"
     };
 }

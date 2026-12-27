@@ -167,6 +167,7 @@ and the invariants are shared.
 |---|---|
 | `TeamToDoService.cs` | Construction, `Connect`, state ownership, envelope/send/notify helpers, `ProcessPending`, the `Apply` switch, `Reset` |
 | `TeamToDoService.Teams.cs` | Teams, memberships, roles, display name, contacts, invite link, join, snapshot send/apply, `RequestSync` |
+| `TeamToDoService.Invites.cs` | Direct add of a known contact: `AddableContacts`, `AddMember`, pending invitations retried until the contact's `Ack`, withdrawal after the limits, `InviteByChat` |
 | `TeamToDoService.Lists.cs` | Lists, archive, drag-and-drop order |
 | `TeamToDoService.Tasks.cs` | Task creation, assignment, every state command, transfer, due date, reminders, checklist, stopwatch, recurrence spawn, incoming task commands |
 | `TeamToDoService.Projects.cs` | Projects and the two reports |

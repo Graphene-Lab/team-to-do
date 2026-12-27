@@ -55,6 +55,8 @@ public sealed class TeamPage : PageBase
                 TeamRole.Admin => T.Get(L.Admin),
                 _ => T.Get(L.Member)
             };
+            if (member.Status == MembershipStatus.Invited)
+                role += " · " + T.Get(L.InvitePending);
             var row = new Grid
             {
                 ColumnDefinitions =
@@ -78,7 +80,11 @@ public sealed class TeamPage : PageBase
             members.Children.Add(row);
         }
 
-        var membersCard = Ui.Card(Ui.Label(T.Get(L.Members), 17, true), members);
+        var isOwner = team.OwnerId == App.Service.MeId;
+        var memberViews = new List<View> { Ui.Label(T.Get(L.Members), 17, true), members };
+        if (isOwner || isAdmin)
+            memberViews.Add(Ui.Button(T.Get(isOwner ? L.AddFromContacts : L.SendInviteLink), () => _ = AddMemberAsync(), false));
+        var membersCard = Ui.Card(memberViews.ToArray());
 
         var lists = new VerticalStackLayout { Spacing = 6 };
         foreach (var list in App.Service.Lists(_teamId, true))
@@ -330,6 +336,17 @@ public sealed class TeamPage : PageBase
             return;
         if (await Guard(() => App.Service.Broadcast(_teamId, body)))
             Rebuild();
+    }
+
+    private async Task AddMemberAsync()
+    {
+        if (App.Service.AddableContacts(_teamId).Count == 0)
+        {
+            await Alert(T.Get(L.NoAddableContacts));
+            return;
+        }
+
+        Navigate(new AddMemberPage(_teamId));
     }
 
     private async Task RemoveAsync(string userId)

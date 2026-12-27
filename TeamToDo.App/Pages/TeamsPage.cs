@@ -29,7 +29,7 @@ public sealed class TeamsPage : PageBase
 
         foreach (var team in teams)
         {
-            var members = App.Service.Members(team.TeamId).Count;
+            var members = App.Service.Members(team.TeamId).Count(x => x.Status == MembershipStatus.Active);
             var card = Ui.TeamCard(team.Color,
                 Ui.Label(team.Name, 17, true),
                 Ui.Caption((team.Mode == TeamMode.Workflow ? T.Get(L.ModeWorkflow) : T.Get(L.ModeSimple)) +

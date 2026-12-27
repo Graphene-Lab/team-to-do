@@ -324,6 +324,14 @@ internal static class StringsIt
         [L.HistoryCommentAdded] = "Commento aggiunto",
         [L.HistoryAttachmentAdded] = "Allegato aggiunto",
         [L.HistoryVoiceNoteAdded] = "Nota vocale aggiunta",
-        [L.HistoryThankYou] = "Punti ringraziamento"
+        [L.HistoryThankYou] = "Punti ringraziamento",
+        [L.AddFromContacts] = "Aggiungi dai contatti",
+        [L.InvitePending] = "In attesa di conferma",
+        [L.NoAddableContacts] = "Nessun contatto da aggiungere: condividi il link di invito o scansiona un codice QR",
+        [L.MemberAdded] = "Contatto aggiunto: {0}",
+        [L.InviteSent] = "Invito inviato a {0}",
+        [L.SendInviteLink] = "Invia link di invito",
+        [L.JoinFromChat] = "Unisciti al team",
+        [L.InviteNotDelivered] = "Invito a {0} non recapitato: invia il link di invito"
     };
 }

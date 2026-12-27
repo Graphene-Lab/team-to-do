@@ -58,6 +58,11 @@ still outside the devices; leave it off and no notification leaves the app.
 - Two team modes: **Simple** (direct assignment) and **Workflow** (inbox, acceptance, approval, rework).
 - **Projects** with code, manager, status, period and progress; lists and tasks belong to a project.
 - Teams with roles, invite link to share, lists with drag-and-drop order, task templates.
+- **Add a known contact to a team**: the owner picks a contact from the address book (searchable
+  list) and the team arrives in their app; the member shows "Waiting for confirmation" until the
+  contact's device acknowledges, and the invitation is retried (60 s, then every 10 minutes, up to
+  12 hours). Other members who can invite send the invite link in the chat, with a "Join the team"
+  button under the message.
 - **Contacts by QR code**: the profile page shows your contact card as a QR code, and another device adds
   you by scanning it with the camera (Android, iOS, macOS; on Windows the code is pasted). The bottom-right
   tab is the QR scanner (contact cards and the PhoneMissionTool pairing code `ttd-pair://host:port/token`,
@@ -87,7 +92,7 @@ still outside the devices; leave it off and no notification leaves the app.
 ```
 TeamToDo.Core        domain, state machine, permissions, protocol, identity, localisation
 TeamToDo.App         .NET MAUI (Windows, Android, iOS, Mac Catalyst)
-TeamToDo.Scenarios   122 checks with three users
+TeamToDo.Scenarios   141 checks with three users
 TeamToDo.SelfCheck   32 checks of the specification
 ```
 
@@ -122,7 +127,7 @@ Settings → Your identity).
 ```powershell
 dotnet workload install maui-windows android
 dotnet build TeamToDo.Core/TeamToDo.Core.csproj
-dotnet run --project TeamToDo.Scenarios/TeamToDo.Scenarios.csproj   # 122 checks
+dotnet run --project TeamToDo.Scenarios/TeamToDo.Scenarios.csproj   # 141 checks
 dotnet run --project TeamToDo.SelfCheck/TeamToDo.SelfCheck.csproj   # 32 checks
 dotnet build TeamToDo.App/TeamToDo.App.csproj -f net11.0-windows10.0.19041.0
 dotnet build TeamToDo.App/TeamToDo.App.csproj -f net11.0-android
@@ -155,7 +160,9 @@ development key unless the repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROI
 ## Limits
 
 - The production router forwards only to connected recipients: both users must be online. The
-  application retries three times and keeps a packet for two minutes while reconnecting.
+  application retries three times and keeps a packet for two minutes while reconnecting. A contact
+  added directly from the address book is kept pending and sent again until their app answers (up to
+  50 attempts or 12 hours).
 - A closed app receives notifications by email; OS push would require APNs on iOS (Apple service) and a
   background service on Android/Windows. No Firebase.
 - The Google Calendar integration has been removed: the calendar export is provider-independent.

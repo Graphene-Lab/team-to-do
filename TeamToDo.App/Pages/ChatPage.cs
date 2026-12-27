@@ -1,7 +1,9 @@
 namespace TeamToDo.App.Pages;
 
 using TeamToDo.App.Services;
+using TeamToDo.Core.Domain;
 using TeamToDo.Core.Localization;
+using TeamToDo.Core.Services;
 
 /// <summary>Minimal one-to-one chat with a contact (a person of the team or the paired agent).</summary>
 public sealed class ChatPage : PageBase
@@ -45,6 +47,15 @@ public sealed class ChatPage : PageBase
             card.HorizontalOptions = mine ? LayoutOptions.End : LayoutOptions.Start;
             card.MaximumWidthRequest = 560;
             list.Children.Add(card);
+
+            // An invite link sent by another member can be accepted from the chat.
+            var link = mine ? null : InviteLinkIn(message.Body);
+            if (link != null)
+            {
+                var join = Ui.Button(T.Get(L.JoinFromChat), () => _ = JoinAsync(link), false);
+                join.HorizontalOptions = LayoutOptions.Start;
+                list.Children.Add(join);
+            }
         }
 
         var entry = Ui.Entry(T.Get(L.WriteMessage), _draft);
@@ -53,6 +64,36 @@ public sealed class ChatPage : PageBase
         return Scroll(
             list,
             Ui.Card(entry, Ui.Button(T.Get(L.Send), Send, false)));
+    }
+
+    private static string InviteLinkIn(string body)
+    {
+        if (string.IsNullOrEmpty(body))
+            return null;
+        var start = body.IndexOf(InviteLink.Prefix, StringComparison.OrdinalIgnoreCase);
+        if (start < 0)
+            return null;
+        var end = start;
+        while (end < body.Length && !char.IsWhiteSpace(body[end]))
+            end++;
+        var link = body[start..end];
+        try
+        {
+            var teamId = InviteLink.Parse(link).TeamId;
+            return App.Service.Teams().Any(x => x.TeamId == teamId) ? null : link;
+        }
+        catch (DomainException)
+        {
+            return null;
+        }
+    }
+
+    private async Task JoinAsync(string link)
+    {
+        if (!await Guard(() => App.Service.JoinTeam(link)))
+            return;
+        await Alert(T.Get(L.JoinedTeam));
+        Rebuild();
     }
 
     private void Send() => _ = SendAsync();

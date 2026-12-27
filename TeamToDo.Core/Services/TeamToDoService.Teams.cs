@@ -261,6 +261,7 @@ public sealed partial class TeamToDoService
             throw new DomainException(DomainError.OwnerCannotBeRemoved);
 
         membership.Status = MembershipStatus.Removed;
+        State.PendingInvites.RemoveAll(x => x.TeamId == teamId && x.UserId == userId);
         RejectActiveAssignments(teamId, userId, "member-removed");
 
         Send(teamId, ActiveMembers(teamId).Select(x => x.UserId).Concat(new[] { userId }), Command.MembershipRemoved,
@@ -454,6 +455,17 @@ public sealed partial class TeamToDoService
             return;
         }
 
+        // The owner added me directly: my app accepts the invitation at once and acknowledges the
+        // envelope, so the owner knows the team arrived and stops sending it again.
+        if (member.UserId == MeId && member.Status == MembershipStatus.Invited)
+        {
+            member.Status = MembershipStatus.Active;
+            member.JoinedUtc ??= _clock();
+            UpsertMembership(member);
+            SendAck(envelope, true);
+            return;
+        }
+
         UpsertMembership(member);
     }
 
@@ -476,6 +488,8 @@ public sealed partial class TeamToDoService
     /// <summary>Asks the members of the teams for a snapshot, used after the identity was restored.</summary>
     public int RequestSync()
     {
+        // A reconnection is also the moment to send again the invitations still waiting for an answer.
+        RetryPendingInvites(force: true);
         var sent = 0;
         foreach (var team in State.Teams)
         {
@@ -548,8 +562,13 @@ public sealed partial class TeamToDoService
 
         foreach (var membership in memberships)
         {
-            if (FindTeam(membership.TeamId) != null && IsMember(membership.TeamId, sender))
-                UpsertMembership(membership);
+            if (FindTeam(membership.TeamId) == null || !IsMember(membership.TeamId, sender))
+                continue;
+            // A snapshot built before my acceptance still carries me as invited: my acceptance wins.
+            if (membership.UserId == MeId && membership.Status == MembershipStatus.Invited &&
+                FindMembership(membership.TeamId, MeId)?.Status == MembershipStatus.Active)
+                continue;
+            UpsertMembership(membership);
         }
 
         foreach (var project in payload.Projects ?? new List<Project>())

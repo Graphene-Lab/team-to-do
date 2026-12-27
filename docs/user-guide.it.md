@@ -43,6 +43,8 @@ Un team ha tre ruoli: **Proprietario**, **Amministratore** e **Membro**. Il prop
 
 Per invitare una persona, apri il team e copia o condividi il **Link di invito**: l'altra persona lo incolla in **Team → Unisciti al team**. Quando entra, riceve una copia dei dati del team.
 
+Se la persona è già tra i tuoi **contatti** (rubrica), il proprietario del team può aggiungerla direttamente: nella scheda **Membri** tocca **Aggiungi dai contatti**, cerca il nome e tocca **Aggiungi contatto**. Il team le arriva nell'app; finché il suo dispositivo non conferma, il membro compare come **In attesa di conferma** e l'invito viene inviato di nuovo (fino a 12 ore). Un amministratore che non è proprietario trova invece **Invia link di invito**: il link arriva al contatto in chat, dove tocca **Unisciti al team** sotto il messaggio.
+
 Ogni team funziona in una delle due modalità scelte alla creazione:
 
 - **Semplice** — assegnazione diretta: il task arriva subito nella lista dell'assegnatario senza accettazione formale. La scadenza è facoltativa e l'approvazione non è richiesta.
