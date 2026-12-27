@@ -164,7 +164,6 @@ public sealed class ProfilePage : PageBase
             Ui.Caption("Router: " + settings.EntryPoint));
 
         return Scroll(
-            Ui.Label(T.Get(L.Settings), 24, true),
             identity,
             identityActions,
             ContactCardView(),

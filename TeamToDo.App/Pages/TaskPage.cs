@@ -40,11 +40,7 @@ public sealed class TaskPage : PageBase
         var header = new VerticalStackLayout
         {
             Spacing = 6,
-            Children =
-            {
-                Ui.Label(task.Title, 24, true),
-                Widgets.StateChip(T, task.State)
-            }
+            Children = { Widgets.StateChip(T, task.State) }
         };
 
         var info = new VerticalStackLayout { Spacing = 3 };
@@ -100,20 +96,22 @@ public sealed class TaskPage : PageBase
             actions.Children.Add(Ui.Button(T.Get(L.RejectCompletion), () => _ = RejectCompletionAsync(), false));
         }
 
-        if ((isRequester || isAdmin) && !task.IsTerminal && task.State != TaskState.Approved)
-            actions.Children.Add(Ui.Button(T.Get(L.CancelTask), () => Do(() => App.Service.CancelTask(_taskId)), false));
-
-        if ((isRequester || isAdmin) && task.State == TaskState.Approved)
-            actions.Children.Add(Ui.Button(T.Get(L.ArchiveTask), () => Do(() => App.Service.ArchiveTask(_taskId)), false));
-
-        if ((isAssignee || isRequester || isAdmin) && task.State is not (TaskState.Approved or TaskState.Archived or TaskState.Cancelled))
-            actions.Children.Add(Ui.Button(T.Get(L.Transfer), () => _ = TransferAsync(task), false));
-
         if (isRequester && task.State == TaskState.Approved && !AlreadyScored(task))
             actions.Children.Add(Ui.Button(T.Get(L.GivePoints), () => _ = ThankYouAsync(task), false));
 
         if (task.DueAt != null)
             actions.Children.Add(Ui.Button(T.Get(L.AddToCalendar), () => _ = ExportToCalendarAsync(task), false));
+
+        if ((isAssignee || isRequester || isAdmin) && task.State is not (TaskState.Approved or TaskState.Archived or TaskState.Cancelled))
+            actions.Children.Add(Ui.Button(T.Get(L.Transfer), () => _ = TransferAsync(task), false));
+
+        if ((isRequester || isAdmin) && !task.IsTerminal && task.State != TaskState.Approved)
+            actions.Children.Add(Ui.Button(T.Get(L.CancelTask),
+                () => _ = ConfirmDoAsync(T.Get(L.CancelTask) + "?", () => App.Service.CancelTask(_taskId)), false));
+
+        if ((isRequester || isAdmin) && task.State == TaskState.Approved)
+            actions.Children.Add(Ui.Button(T.Get(L.ArchiveTask),
+                () => _ = ConfirmDoAsync(T.Get(L.ArchiveTask) + "?", () => App.Service.ArchiveTask(_taskId)), false));
 
         if (isAssignee)
             actions.Children.Add(StopwatchCard(task, mine));
@@ -208,17 +206,14 @@ public sealed class TaskPage : PageBase
 
         var reminders = new VerticalStackLayout { Spacing = 2 };
         foreach (var reminder in task.Reminders)
-            reminders.Children.Add(Ui.Caption(T.Get(L.ReminderBefore) + " " +
-                                              (reminder.OffsetBeforeDue.TotalDays >= 1
-                                                  ? $"{(int)reminder.OffsetBeforeDue.TotalDays} d"
-                                                  : $"{(int)reminder.OffsetBeforeDue.TotalHours} h") +
-                                              " · " + (reminder.Sent ? "✓" : "…")));
+            reminders.Children.Add(Ui.Caption(T.Get(L.ReminderBefore) + " " + OffsetText(reminder.OffsetBeforeDue) +
+                                              " · " + T.Get(reminder.Sent ? L.ReminderSent : L.ReminderPending)));
 
         var remindersCard = Ui.Card(
             Ui.Label(T.Get(L.Reminders), 17, true),
             reminders,
             Ui.Row(
-                Ui.Button("1 " + T.Get(L.Days), () => AddReminder(TimeSpan.FromDays(1)), false),
+                Ui.Button("1 " + T.Get(L.Day), () => AddReminder(TimeSpan.FromDays(1)), false),
                 Ui.Button("3 " + T.Get(L.Hours), () => AddReminder(TimeSpan.FromHours(3)), false)));
 
         View dueCard = null;
@@ -243,9 +238,8 @@ public sealed class TaskPage : PageBase
 
         var history = new VerticalStackLayout { Spacing = 2 };
         foreach (var entry in task.History.Take(10))
-            history.Children.Add(Ui.Caption(Ui.Short(entry.Utc) + " · " + entry.Action +
-                                            (string.IsNullOrEmpty(entry.NewValue) ? string.Empty : " → " + entry.NewValue)));
-        var historyCard = Ui.Card(Ui.Label(T.Get(L.Created), 17, true), history);
+            history.Children.Add(Ui.Caption(Ui.Short(entry.Utc) + " · " + HistoryText.Describe(T, entry)));
+        var historyCard = Ui.Card(Ui.Label(T.Get(L.History), 17, true), history);
 
         var parts = new List<View> { header, Ui.Card(info), actions };
         if (actions.Children.Count == 0)
@@ -273,6 +267,25 @@ public sealed class TaskPage : PageBase
             Ui.Row(
                 Ui.Button(T.Get(L.Start), () => Do(() => App.Service.StartStopwatch(_taskId)), false),
                 Ui.Button(T.Get(L.Pause), () => Do(() => App.Service.PauseStopwatch(_taskId)), false)));
+    }
+
+    private async Task ConfirmDoAsync(string question, Action action)
+    {
+        if (!await Confirm(question))
+            return;
+        Do(action);
+    }
+
+    private string OffsetText(TimeSpan offset)
+    {
+        if (offset.TotalDays >= 1)
+        {
+            var days = (int)offset.TotalDays;
+            return days + " " + T.Get(days == 1 ? L.Day : L.Days);
+        }
+
+        var hours = (int)offset.TotalHours;
+        return hours + " " + T.Get(hours == 1 ? L.Hour : L.Hours);
     }
 
     private void Do(Action action)
@@ -324,7 +337,7 @@ public sealed class TaskPage : PageBase
             .ToList();
         if (members.Count == 0)
         {
-            await Alert(T.Get(L.NoTeams));
+            await Alert(T.Get(L.NoMembersToTransfer));
             return;
         }
 
@@ -341,7 +354,7 @@ public sealed class TaskPage : PageBase
         var completed = task.Assignments.Where(x => x.State == AssignmentState.Completed).ToList();
         if (completed.Count == 0)
         {
-            await Alert(T.Get(L.NoTasks));
+            await Alert(T.Get(L.NoCompletedAssignee));
             return;
         }
 

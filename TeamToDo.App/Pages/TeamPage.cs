@@ -8,6 +8,7 @@ using TeamToDo.Core.Localization;
 public sealed class TeamPage : PageBase
 {
     private readonly string _teamId;
+    private bool _showLink;
 
     public TeamPage(string teamId)
     {
@@ -22,25 +23,28 @@ public sealed class TeamPage : PageBase
             return Scroll(Ui.Label(T.Get(L.ErrorNotFound), 14, false, Ui.Danger));
 
         BackgroundColor = Ui.TeamColor(team.Color);
+        Title = team.Name;
         var me = App.Service.Members(_teamId).FirstOrDefault(x => x.UserId == App.Service.MeId);
         var isAdmin = me?.Role is TeamRole.Owner or TeamRole.Admin;
 
         var header = new VerticalStackLayout
         {
             Spacing = 4,
-            Children =
-            {
-                Ui.Label(team.Name, 24, true),
-                Ui.Caption(team.Mode == TeamMode.Workflow ? T.Get(L.ModeWorkflow) : T.Get(L.ModeSimple))
-            }
+            Children = { Ui.Caption(team.Mode == TeamMode.Workflow ? T.Get(L.ModeWorkflow) : T.Get(L.ModeSimple)) }
         };
 
+        var inviteLink = App.Service.GetInviteLink(_teamId);
         var invite = Ui.Card(
             Ui.Label(T.Get(L.InviteLink), 17, true),
-            Ui.Caption(App.Service.GetInviteLink(_teamId)),
+            Ui.Caption(_showLink ? inviteLink : ShortenLink(inviteLink)),
             Ui.Row(
-                Ui.Button(T.Get(L.Copy), () => _ = CopyAsync(App.Service.GetInviteLink(_teamId)), false),
-                Ui.Button(T.Get(L.Share), () => _ = ShareAsync(team.Name, App.Service.GetInviteLink(_teamId)), false)));
+                Ui.Button(T.Get(L.Copy), () => _ = CopyAsync(inviteLink), false),
+                Ui.Button(T.Get(L.Share), () => _ = ShareAsync(team.Name, inviteLink), false),
+                Ui.Button(_showLink ? T.Get(L.Close) : T.Get(L.InviteLink), () =>
+                {
+                    _showLink = !_showLink;
+                    Rebuild();
+                }, false)));
 
         var members = new VerticalStackLayout { Spacing = 6 };
         foreach (var member in App.Service.Members(_teamId))
@@ -68,7 +72,7 @@ public sealed class TeamPage : PageBase
             if (isAdmin && member.Role != TeamRole.Owner && member.UserId != App.Service.MeId)
             {
                 var userId = member.UserId;
-                row.Add(Ui.Button("×", () => _ = RemoveAsync(userId), false), 1, 0);
+                row.Add(Ui.Button(T.Get(L.Remove), () => _ = RemoveAsync(userId), false), 1, 0);
             }
 
             members.Children.Add(row);
@@ -155,6 +159,9 @@ public sealed class TeamPage : PageBase
         if (isAdmin)
         {
             actions.Children.Add(Ui.Button(T.Get(L.Broadcast), () => _ = BroadcastAsync(), false));
+            actions.Children.Add(Ui.Row(
+                Ui.Button(T.Get(L.Rename), () => _ = RenameTeamAsync(team), false),
+                Ui.Button(T.Get(L.TeamColor), () => _ = ChangeColorAsync(team), false)));
             actions.Children.Add(PolicyCard(team.Policy));
         }
 
@@ -291,6 +298,29 @@ public sealed class TeamPage : PageBase
             await Alert(T.Get(L.Done));
             Rebuild();
         }
+    }
+
+    private static string ShortenLink(string link) =>
+        string.IsNullOrEmpty(link) ? "—" : link.Length <= 32 ? link : link[..32] + "…";
+
+    private async Task RenameTeamAsync(Team team)
+    {
+        var name = await Prompt(T.Get(L.Rename), T.Get(L.TeamName), T.Get(L.Save), T.Get(L.Cancel));
+        if (string.IsNullOrWhiteSpace(name))
+            return;
+        if (!await Guard(() => App.Service.UpdateTeam(_teamId, name, team.Mode, team.Color, team.Policy)))
+            return;
+        Title = name.Trim();
+        Rebuild();
+    }
+
+    private async Task ChangeColorAsync(Team team)
+    {
+        var color = await ColorPicker.PickAsync(this, T);
+        if (color == null)
+            return;
+        if (await Guard(() => App.Service.UpdateTeam(_teamId, team.Name, team.Mode, color, team.Policy)))
+            Rebuild();
     }
 
     private async Task BroadcastAsync()

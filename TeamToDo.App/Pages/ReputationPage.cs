@@ -67,7 +67,7 @@ public sealed class ReputationPage : PageBase
             stack.Children.Add(Ui.Card(row));
         }
 
-        return Scroll(Ui.Label(T.Get(L.Reputation), 24, true), stack);
+        return Scroll(stack);
     }
 
     private bool CanSeeScore(Membership member)

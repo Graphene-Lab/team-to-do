@@ -325,6 +325,34 @@ public static class L
     public const string Unread = "Unread";
     public const string ErrorMessageRequired = "ErrorMessageRequired";
 
+    // Labels added for clarity
+    public const string MyTasksHint = "MyTasksHint";
+    public const string Filters = "Filters";
+    public const string History = "History";
+    public const string Remove = "Remove";
+    public const string Day = "Day";
+    public const string Hour = "Hour";
+    public const string ReminderPending = "ReminderPending";
+    public const string ReminderSent = "ReminderSent";
+    public const string NoMembersToTransfer = "NoMembersToTransfer";
+    public const string NoCompletedAssignee = "NoCompletedAssignee";
+    public const string ChatHint = "ChatHint";
+    public const string ScanTitle = "ScanTitle";
+    public const string HistoryAssigned = "HistoryAssigned";
+    public const string HistoryStarted = "HistoryStarted";
+    public const string HistoryCompleted = "HistoryCompleted";
+    public const string HistoryCompletionRejected = "HistoryCompletionRejected";
+    public const string HistoryReopened = "HistoryReopened";
+    public const string HistoryTransferred = "HistoryTransferred";
+    public const string HistoryDueDateChanged = "HistoryDueDateChanged";
+    public const string HistoryRemindersChanged = "HistoryRemindersChanged";
+    public const string HistorySubtaskAdded = "HistorySubtaskAdded";
+    public const string HistorySubtaskChanged = "HistorySubtaskChanged";
+    public const string HistoryCommentAdded = "HistoryCommentAdded";
+    public const string HistoryAttachmentAdded = "HistoryAttachmentAdded";
+    public const string HistoryVoiceNoteAdded = "HistoryVoiceNoteAdded";
+    public const string HistoryThankYou = "HistoryThankYou";
+
     // Agent progress comments (PhoneMissionTool)
     public const string AgentUpdateHeader = "AgentUpdateHeader";
     public const string AgentCompletedHeader = "AgentCompletedHeader";

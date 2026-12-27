@@ -50,7 +50,6 @@ public sealed class CalendarPage : PageBase
         {
             ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto) }
         };
-        header.Add(Ui.Label(T.Get(L.Calendar), 24, true), 0, 0);
         header.Add(Ui.Row(
             Ui.Button(T.Get(L.MonthView), () =>
             {

@@ -1,5 +1,6 @@
 ﻿namespace TeamToDo.App.Pages;
 
+using Microsoft.Maui.Storage;
 using TeamToDo.App.Services;
 using TeamToDo.Core.Domain;
 using TeamToDo.Core.Localization;
@@ -23,6 +24,7 @@ public sealed class NewTaskPage : PageBase
     private DateTime? _repeatUntil;
     private int _priority = 1;
     private bool _assignAll;
+    private bool _assigneesInitialised;
     private readonly HashSet<string> _selected = new();
     private readonly List<SubtaskDraft> _drafts = new();
     private readonly List<TimeSpan> _reminders = new();
@@ -41,12 +43,19 @@ public sealed class NewTaskPage : PageBase
         if (teams.Count == 0)
         {
             return Scroll(
-                Ui.Label(T.Get(L.NewTask), 24, true),
                 Ui.Card(Ui.Label(T.Get(L.NoTeams), 14, false, Ui.Muted)),
                 Ui.Button(T.Get(L.CreateTeam), () => Navigate(new TeamsPage())));
         }
 
-        _teamId ??= teams[0].TeamId;
+        if (_teamId == null)
+        {
+            // Start from the team last used, or the first one that already has lists: a team
+            // without lists is never preferred over one where a task can be placed right away.
+            var lastTeam = Preferences.Default.Get("ttd_last_team", string.Empty);
+            _teamId = teams.FirstOrDefault(x => x.TeamId == lastTeam && App.Service.Lists(x.TeamId).Count > 0)?.TeamId
+                      ?? teams.FirstOrDefault(x => App.Service.Lists(x.TeamId).Count > 0)?.TeamId
+                      ?? teams[0].TeamId;
+        }
         var team = teams.FirstOrDefault(x => x.TeamId == _teamId) ?? teams[0];
         _teamId = team.TeamId;
 
@@ -56,6 +65,7 @@ public sealed class NewTaskPage : PageBase
                 _teamId = teams[index].TeamId;
                 _listId = null;
                 _selected.Clear();
+                _selected.Add(App.Service.MeId);
                 Rebuild();
             });
 
@@ -65,7 +75,6 @@ public sealed class NewTaskPage : PageBase
             // A team without lists must not leave the page with nothing to do: the team can be
             // switched here and its first list created on the spot.
             return Scroll(
-                Ui.Label(T.Get(L.NewTask), 24, true),
                 Ui.Card(
                     Ui.Caption(T.Get(L.Teams)), teamPicker,
                     Ui.Label(T.Get(L.NoLists), 14, false, Ui.Muted),
@@ -74,9 +83,22 @@ public sealed class NewTaskPage : PageBase
         }
 
         if (_listId == null || lists.All(x => x.ListId != _listId))
-            _listId = lists[0].ListId;
+        {
+            var lastList = Preferences.Default.Get("ttd_last_list", string.Empty);
+            _listId = lists.FirstOrDefault(x => x.ListId == lastList)?.ListId ?? lists[0].ListId;
+        }
 
-        var members = App.Service.Members(_teamId).Where(x => x.UserId != App.Service.MeId).ToList();
+        if (!_assigneesInitialised)
+        {
+            // The user creating a task from "Assigned to me" is an assignee by default.
+            _assigneesInitialised = true;
+            _selected.Add(App.Service.MeId);
+        }
+
+        var members = App.Service.Members(_teamId)
+            .Where(x => x.Status == MembershipStatus.Active)
+            .OrderByDescending(x => x.UserId == App.Service.MeId)
+            .ToList();
 
         var listPicker = Ui.Picker(lists.Select(x => x.Name),
             Math.Max(0, lists.FindIndex(x => x.ListId == _listId)), index => _listId = lists[index].ListId);
@@ -226,7 +248,6 @@ public sealed class NewTaskPage : PageBase
         var project = App.Service.Project(selectedList?.ProjectId);
 
         return Scroll(
-            Ui.Label(T.Get(L.NewTask), 24, true),
             Ui.Card(
                 Ui.Caption(T.Get(L.Teams)), teamPicker,
                 Ui.Caption(T.Get(L.Lists)), listPicker,
@@ -236,7 +257,7 @@ public sealed class NewTaskPage : PageBase
                 Ui.Caption(T.Get(L.Priority)), priorityPicker),
             Ui.Card(
                 Ui.Label(T.Get(L.DueDate), 17, true),
-                Ui.Caption(T.Get(L.DueDateRequired)),
+                team.Mode == TeamMode.Workflow ? Ui.Caption(T.Get(L.DueDateRequired)) : new BoxView { HeightRequest = 0 },
                 hasDue, datePicker, timePicker),
             Ui.Card(period.ToArray()),
             Ui.Card(
@@ -255,7 +276,7 @@ public sealed class NewTaskPage : PageBase
                 Ui.Label(T.Get(L.Reminders), 17, true),
                 reminderList,
                 Ui.Row(
-                    Ui.Button("1 " + T.Get(L.Days), () =>
+                    Ui.Button("1 " + T.Get(L.Day), () =>
                     {
                         _reminders.Add(TimeSpan.FromDays(1));
                         Rebuild();
@@ -295,13 +316,17 @@ public sealed class NewTaskPage : PageBase
             var due = _hasDue ? _dueDate.Date.Add(_dueTime) : (DateTime?)null;
             var estimate = int.TryParse(_estimate, out var minutes) && minutes > 0 ? minutes : (int?)null;
             var assignees = _assignAll
-                ? App.Service.Members(_teamId).Where(x => x.UserId != App.Service.MeId).Select(x => x.UserId).ToList()
+                ? App.Service.Members(_teamId).Where(x => x.Status == MembershipStatus.Active).Select(x => x.UserId).ToList()
                 : _selected.ToList();
+            if (assignees.Count == 0 && team.Mode == TeamMode.Simple)
+                assignees.Add(App.Service.MeId);
 
             App.Service.CreateTask(_teamId, _listId, _title, _description, due, (TaskPriority)_priority,
                 assignees, _drafts, _reminders, _startVisibility, null,
                 _startDate, estimate, (Recurrence)_recurrence, _interval,
                 _recurrence > 0 ? _repeatUntil : null);
+            Preferences.Default.Set("ttd_last_team", _teamId);
+            Preferences.Default.Set("ttd_last_list", _listId);
             await Navigation.PopAsync();
         }
         catch (DomainException exception)

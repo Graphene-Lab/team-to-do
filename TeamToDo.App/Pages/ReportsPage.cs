@@ -64,7 +64,6 @@ public sealed class ReportsPage : PageBase
             people.Children.Add(Ui.Caption("—"));
 
         return Scroll(
-            Ui.Label(T.Get(L.Reports), 24, true),
             Ui.Card(Ui.Label(T.Get(L.Projects), 17, true), projects),
             Ui.Card(Ui.Label(T.Get(L.Members), 17, true), people));
     }

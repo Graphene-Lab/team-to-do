@@ -13,7 +13,6 @@ public sealed class InboxPage : PageBase
 
     protected override View BuildContent()
     {
-        var header = Ui.Label(T.Get(L.Inbox), 24, true);
         var tasks = App.Service.Inbox();
         var list = new VerticalStackLayout { Spacing = 10 };
 
@@ -52,7 +51,7 @@ public sealed class InboxPage : PageBase
             });
         }
 
-        return Scroll(header, list);
+        return Scroll(list);
     }
 
     private async Task RejectAsync(string taskId)

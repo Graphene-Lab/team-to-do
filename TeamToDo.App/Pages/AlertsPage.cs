@@ -18,7 +18,6 @@ public sealed class AlertsPage : PageBase
         {
             ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto) }
         };
-        header.Add(Ui.Label(T.Get(L.Notifications), 24, true), 0, 0);
         header.Add(Ui.Button(T.Get(L.MarkAllRead), () =>
         {
             App.Service.Notifications.MarkAllRead(App.Service.MeId);

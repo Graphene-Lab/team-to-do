@@ -22,6 +22,7 @@ public sealed class ProjectPage : PageBase
         if (project == null)
             return Scroll(Ui.Label(T.Get(L.ErrorNotFound), 14, false, Ui.Danger));
 
+        Title = project.Name;
         var report = App.Service.ProjectReport(_projectId);
         var manager = App.Service.Members(project.TeamId)
             .FirstOrDefault(member => member.UserId == project.ManagerId);
@@ -31,7 +32,6 @@ public sealed class ProjectPage : PageBase
             Spacing = 4,
             Children =
             {
-                Ui.Label(project.Name, 24, true),
                 Ui.Caption((project.Code ?? "—") + " · " + StatusName(project.Status)),
                 Ui.Caption(Period(project) + " · " + T.Get(L.ProjectManager) + " " +
                            (manager?.DisplayName ?? project.ManagerId ?? "—"))

@@ -25,7 +25,8 @@ public static class Widgets
             Padding = new Thickness(8, 2),
             StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 8 },
             Content = Ui.Label(texts.State(state), 11, true, color),
-            VerticalOptions = LayoutOptions.Start
+            VerticalOptions = LayoutOptions.Start,
+            HorizontalOptions = LayoutOptions.Start
         };
     }
 

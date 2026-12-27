@@ -23,7 +23,6 @@ public sealed class ChatPage : PageBase
 
     protected override View BuildContent()
     {
-        var name = App.Service.Contacts().FirstOrDefault(x => x.UserId == _contactId)?.DisplayName ?? _contactId;
         var messages = App.Service.Conversation(_contactId);
         var list = new VerticalStackLayout { Spacing = 6 };
         if (messages.Count == 0)
@@ -52,7 +51,6 @@ public sealed class ChatPage : PageBase
         entry.TextChanged += (_, e) => _draft = e.NewTextValue;
         entry.Completed += (_, _) => Send();
         return Scroll(
-            Ui.Label(name, 24, true),
             list,
             Ui.Card(entry, Ui.Button(T.Get(L.Send), Send, false)));
     }

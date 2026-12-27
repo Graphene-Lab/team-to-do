@@ -64,6 +64,17 @@ public sealed class ScanTabPage : ContentPage
         };
         grid.Add(_camera, 0, 0);
         grid.Add(bottom, 0, 1);
+        grid.Add(new Border
+        {
+            BackgroundColor = Colors.White.WithAlpha(0.85f),
+            StrokeThickness = 0,
+            Padding = new Thickness(12, 6),
+            Margin = new Thickness(0, 12, 0, 0),
+            HorizontalOptions = LayoutOptions.Center,
+            VerticalOptions = LayoutOptions.Start,
+            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 },
+            Content = Ui.Label(texts.Get(L.ScanTitle), 14, true)
+        }, 0, 0);
         Content = grid;
     }
 

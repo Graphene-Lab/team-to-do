@@ -25,15 +25,22 @@ public sealed partial class TeamToDoService
         State.Tasks.Where(x => x.TeamId == teamId && (includeArchived || x.State != TaskState.Archived))
             .OrderBy(x => x.DueAt ?? DateTime.MaxValue).ToList();
 
-    /// <summary>Tasks assigned to the user, from every team (specification §7.6).</summary>
+    /// <summary>Tasks assigned to the user, from every team (specification §7.6): those waiting
+    /// for the acceptance first, then the open ones by due date, then the closed ones (newest
+    /// first). Archived tasks stay out.</summary>
     public IReadOnlyList<TaskItem> MyTasks()
     {
         var now = _clock();
+        static int Group(TaskItem task) => task.State == TaskState.PendingAcceptance
+            ? 0
+            : task.State is TaskState.Approved or TaskState.Cancelled or TaskState.Rejected ? 2 : 1;
         return State.Tasks
             .Where(x => x.Assignments.Any(a => a.UserId == MeId && a.State != AssignmentState.Rejected))
-            .Where(x => TaskRules.IsVisible(x, now))
-            .OrderBy(x => x.State == TaskState.PendingAcceptance ? 0 : 1)
-            .ThenBy(x => x.DueAt ?? DateTime.MaxValue)
+            .Where(x => TaskRules.IsVisible(x, now) && x.State != TaskState.Archived)
+            .OrderBy(Group)
+            .ThenBy(x => Group(x) == 2
+                ? DateTime.MaxValue.Ticks - (x.CompletedUtc ?? x.UpdatedUtc).Ticks
+                : (x.DueAt ?? DateTime.MaxValue).Ticks)
             .ToList();
     }
 

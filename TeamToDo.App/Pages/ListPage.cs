@@ -19,11 +19,13 @@ public sealed class ListPage : PageBase
     protected override View BuildContent()
     {
         var list = App.Service.Lists(_teamId, true).FirstOrDefault(x => x.ListId == _listId);
+        if (list != null)
+            Title = list.Name;
         var header = new Grid
         {
             ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto) }
         };
-        header.Add(Ui.Label(list?.Name ?? T.Get(L.NoLists), 24, true), 0, 0);
+        header.Add(Ui.Label(T.Get(L.NewTask), 13, false, Ui.Muted), 0, 0);
         header.Add(Ui.Button("+", () => Navigate(new NewTaskPage(_teamId, _listId))), 1, 0);
 
         var tasks = App.Service.TasksOfList(_listId);

@@ -36,6 +36,6 @@ public sealed class ChatsPage : PageBase
             list.Children.Add(card);
         }
 
-        return Scroll(Ui.Label(T.Get(L.Chat), 24, true), list);
+        return Scroll(Ui.Caption(T.Get(L.ChatHint)), list);
     }
 }

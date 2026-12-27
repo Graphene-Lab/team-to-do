@@ -117,7 +117,7 @@ public static class Ui
 
     public static Picker Picker(IEnumerable<string> items, int selectedIndex, Action<int> onChanged)
     {
-        var picker = new Picker { Title = "…", TextColor = Colors.Black };
+        var picker = new Picker { TextColor = Colors.Black };
         foreach (var item in items)
             picker.Items.Add(item);
         picker.SelectedIndex = selectedIndex;
