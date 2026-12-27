@@ -82,7 +82,7 @@ public sealed class TeamPage : PageBase
 
         var isOwner = team.OwnerId == App.Service.MeId;
         var memberViews = new List<View> { Ui.Label(T.Get(L.Members), 17, true), members };
-        if (isOwner || isAdmin)
+        if (isAdmin)
             memberViews.Add(Ui.Button(T.Get(isOwner ? L.AddFromContacts : L.SendInviteLink), () => _ = AddMemberAsync(), false));
         var membersCard = Ui.Card(memberViews.ToArray());
 

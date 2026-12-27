@@ -68,7 +68,6 @@ public sealed class Membership
 /// </summary>
 public sealed class TeamInvite
 {
-    public string InviteId { get; set; } = Ids.New();
     public string TeamId { get; set; }
     public string UserId { get; set; }
     public DateTime CreatedUtc { get; set; }

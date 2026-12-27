@@ -80,7 +80,8 @@ public sealed class ChatPage : PageBase
         try
         {
             var teamId = InviteLink.Parse(link).TeamId;
-            return App.Service.Teams().Any(x => x.TeamId == teamId) ? null : link;
+            var me = App.Service.Members(teamId).FirstOrDefault(x => x.UserId == App.Service.MeId);
+            return me != null && me.Status == MembershipStatus.Active ? null : link;
         }
         catch (DomainException)
         {

@@ -103,7 +103,9 @@ ttd://join/<base64url(JSON)>
 ```
 
 The link carries the public key of the owner so the invitee can open a contact and send `TeamJoin`
-without a previous exchange.
+without a previous exchange. `OwnerId`/`OwnerName`/`OwnerPublicKey` come from the owner's membership,
+whoever builds the link (owner or admin, on first creation or after a rename): a link built with the
+caller's key would address `TeamJoin` to the owner with the wrong key and the join would never arrive.
 
 ## Flows
 

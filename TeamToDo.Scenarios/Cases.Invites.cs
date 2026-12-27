@@ -143,5 +143,28 @@ internal static partial class Cases
                                                           x.Status == MembershipStatus.Active), "agent di nuovo attivo");
             h.Wait(() => !h.A.IsInvitePending(team.TeamId, "9"), "invito all'agent confermato");
         });
+
+        yield return new("IN06", "Inviti", "Il link rigenerato da un admin porta la chiave del proprietario: il nuovo contatto entra", () =>
+        {
+            using var h = Harness.Create();
+            var team = h.A.CreateTeam("Casa", TeamMode.Simple);
+            h.B.JoinTeam(h.A.GetInviteLink(team.TeamId));
+            h.Wait(() => h.A.Members(team.TeamId).Any(m => m.UserId == h.B.MeId), "B nel team");
+            h.Wait(() => h.B.Teams().Any(t => t.TeamId == team.TeamId), "team a B");
+            h.A.SetRole(team.TeamId, h.B.MeId, TeamRole.Admin);
+            h.Wait(() => h.B.Members(team.TeamId).Any(m => m.UserId == h.B.MeId && m.Role == TeamRole.Admin), "B admin");
+
+            h.B.UpdateTeam(team.TeamId, "Casa nuova", TeamMode.Simple, team.Color, null);
+            var link = h.B.GetInviteLink(team.TeamId);
+            var payload = InviteLink.Parse(link);
+            Assert(payload.OwnerId == h.A.MeId && payload.OwnerPublicKey == "PUB-1",
+                "il link porta il proprietario e la sua chiave, non quella di chi lo ha rigenerato");
+            h.Wait(() => h.A.Teams().Any(t => t.TeamId == team.TeamId && t.Name == "Casa nuova"), "rinomina arrivata ad A");
+
+            h.C.JoinTeam(link);
+            h.Wait(() => h.A.Members(team.TeamId).Any(m => m.UserId == h.C.MeId && m.Status == MembershipStatus.Active),
+                "C nel team con il link dell'admin");
+            h.Wait(() => h.C.Teams().Any(t => t.TeamId == team.TeamId && t.Name == "Casa nuova"), "team a C");
+        });
     }
 }

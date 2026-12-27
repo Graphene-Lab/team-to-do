@@ -21,7 +21,7 @@ The other documents complete it:
 TeamToDo.Core        net10.0                       domain, protocol, services, identity, localisation
 TeamToDo.App         net11.0-{android,ios,maccatalyst,windows}   .NET MAUI user interface
 TeamToDo.SelfCheck   net10.0                       executable checklist of the specification (32 checks)
-TeamToDo.Scenarios   net10.0                       multi-user scenarios with a simulated network (141 checks)
+TeamToDo.Scenarios   net10.0                       multi-user scenarios with a simulated network (142 checks)
 ```
 
 `TeamToDo.App` is built for Windows only on Windows hosts (`net11.0-windows10.0.19041.0` is appended by
@@ -339,7 +339,7 @@ manifest/plist entries (`android.permission.CAMERA`, `NSCameraUsageDescription`)
 | Project | What it proves | How |
 |---|---|---|
 | `TeamToDo.SelfCheck` | One check per specification requirement (32): state machine, permission matrix, due date rules, checklist, Thank You, reminders, email cadence, escalation, isolation, templates, broadcast, invite link, localisation completeness, display name, end-to-end protocol | Direct calls to `TeamToDoService` with `MemoryStateStore`, `InMemoryTransport` and a fixed clock; exit code 1 on failure |
-| `TeamToDo.Scenarios` | Complete multi-user flows (141 checks): A, B and C connected to a shared in-memory router, with a `FakeClock` | `Harness` pumps the queues (`Pump`, `Wait`), can send a raw command (`SendRaw`, `SendEnvelope`) and adds devices (`AddTransport`) to simulate a restored or hostile peer |
+| `TeamToDo.Scenarios` | Complete multi-user flows (142 checks): A, B and C connected to a shared in-memory router, with a `FakeClock` | `Harness` pumps the queues (`Pump`, `Wait`), can send a raw command (`SendRaw`, `SendEnvelope`) and adds devices (`AddTransport`) to simulate a restored or hostile peer |
 
 `TeamToDo.Scenarios` also regenerates `docs/test-plan.md` and `docs/test-report.md` at every run, so the
 documentation of the tests cannot drift from the suite.
@@ -359,7 +359,7 @@ Test hooks (environment variables read by `AppServices` / `Diag`):
 dotnet workload install maui-windows android          # once per machine
 dotnet build TeamToDo.Core/TeamToDo.Core.csproj
 dotnet run --project TeamToDo.SelfCheck/TeamToDo.SelfCheck.csproj     # 32 checks
-dotnet run --project TeamToDo.Scenarios/TeamToDo.Scenarios.csproj     # 141 checks
+dotnet run --project TeamToDo.Scenarios/TeamToDo.Scenarios.csproj     # 142 checks
 dotnet build TeamToDo.App/TeamToDo.App.csproj -f net11.0-windows10.0.19041.0
 dotnet build TeamToDo.App/TeamToDo.App.csproj -f net11.0-android
 ```

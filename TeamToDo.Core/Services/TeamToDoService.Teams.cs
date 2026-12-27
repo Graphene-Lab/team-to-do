@@ -45,7 +45,7 @@ public sealed partial class TeamToDoService
             JoinedUtc = _clock()
         });
 
-        team.InviteLink = InviteLink.Create(team, State.Me?.DisplayName, State.Me?.PublicKey);
+        team.InviteLink = BuildInviteLink(team);
         EnsureAgentMember(team);
         Persist();
         return team;
@@ -64,7 +64,7 @@ public sealed partial class TeamToDoService
         if (policy != null)
             team.Policy = policy;
         team.UpdatedUtc = _clock();
-        team.InviteLink = InviteLink.Create(team, State.Me?.DisplayName, State.Me?.PublicKey);
+        team.InviteLink = BuildInviteLink(team);
         Send(teamId, ActiveMembers(teamId).Select(x => x.UserId), Command.TeamUpsert, team);
         Persist();
     }
@@ -186,8 +186,23 @@ public sealed partial class TeamToDoService
     public string GetInviteLink(string teamId)
     {
         var team = FindTeam(teamId) ?? throw new DomainException(DomainError.NotFound);
-        team.InviteLink ??= InviteLink.Create(team, State.Me?.DisplayName, State.Me?.PublicKey);
+        if (string.IsNullOrEmpty(team.InviteLink))
+            team.InviteLink = BuildInviteLink(team);
         return team.InviteLink;
+    }
+
+    /// <summary>
+    /// Invite code of a team: it carries the owner's name and key, whoever builds it, because the
+    /// joiner sends its TeamJoin to the owner. Built from the owner's membership, not from the
+    /// caller's identity (an admin renaming the team must not produce a link addressed to itself).
+    /// </summary>
+    private string BuildInviteLink(Team team)
+    {
+        var owner = FindMembership(team.TeamId, team.OwnerId);
+        var isOwner = team.OwnerId == MeId;
+        return InviteLink.Create(team,
+            owner?.DisplayName ?? (isOwner ? State.Me?.DisplayName : null),
+            owner?.PublicKey ?? (isOwner ? State.Me?.PublicKey : null));
     }
 
     /// <summary>

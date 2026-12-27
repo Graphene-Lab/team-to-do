@@ -1,8 +1,8 @@
 # Report dei test — Team To Do
 
-- Data: 2026-12-27 12:33:26
+- Data: 2026-12-27 15:23:33
 - Ambiente: Microsoft Windows NT 10.0.26300.0 · .NET 10.0.16
-- Controlli: 141 · passati 141 · falliti 0
+- Controlli: 142 · passati 142 · falliti 0
 - Esito: **superato**
 
 | ID | Area | Cosa si verifica | Esito | Dettaglio |
@@ -148,6 +148,7 @@
 | IN03 | Inviti | Un admin non può aggiungere direttamente: manda il link di invito in chat | ✅ |  |
 | IN04 | Inviti | Invito mai confermato: scade, il membro viene tolto e l'owner è avvisato | ✅ |  |
 | IN05 | Inviti | L'agent abbinato si aggiunge dai contatti come un membro qualsiasi | ✅ |  |
+| IN06 | Inviti | Il link rigenerato da un admin porta la chiave del proprietario: il nuovo contatto entra | ✅ |  |
 
 ## Note
 

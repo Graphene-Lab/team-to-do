@@ -14,6 +14,7 @@ public sealed class AddMemberPage : PageBase
     private readonly bool _direct;
     private string _search;
     private VerticalStackLayout _list;
+    private bool _busy;
 
     public AddMemberPage(string teamId)
     {
@@ -61,34 +62,44 @@ public sealed class AddMemberPage : PageBase
             {
                 ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto) }
             };
-            row.Add(Ui.Label(name, 15, true), 0, 0);
-            row.Add(Ui.Button(T.Get(_direct ? L.AddContact : L.Send), () => _ = AddAsync(userId, name), false), 1, 0);
-            var card = Ui.Card(row);
+            var label = Ui.Label(name, 15, true);
             var tap = new TapGestureRecognizer();
             tap.Tapped += (_, _) => _ = AddAsync(userId, name);
-            card.GestureRecognizers.Add(tap);
-            _list.Children.Add(card);
+            label.GestureRecognizers.Add(tap);
+            row.Add(label, 0, 0);
+            row.Add(Ui.Button(T.Get(_direct ? L.AddContact : L.Send), () => _ = AddAsync(userId, name), false), 1, 0);
+            _list.Children.Add(Ui.Card(row));
         }
     }
 
     private async Task AddAsync(string userId, string name)
     {
-        if (_direct)
+        if (_busy)
+            return;
+        _busy = true;
+        try
         {
-            if (!await Guard(() => App.Service.AddMember(_teamId, userId)))
-                return;
-            await Alert(T.Get(L.MemberAdded, name));
-        }
-        else
-        {
-            if (!await Guard(() => App.Service.InviteByChat(_teamId, userId)))
-                return;
-            await Alert(T.Get(L.InviteSent, name));
-        }
+            if (_direct)
+            {
+                if (!await Guard(() => App.Service.AddMember(_teamId, userId)))
+                    return;
+                await Alert(T.Get(L.MemberAdded, name));
+            }
+            else
+            {
+                if (!await Guard(() => App.Service.InviteByChat(_teamId, userId)))
+                    return;
+                await Alert(T.Get(L.InviteSent, name));
+            }
 
-        if (Navigation.NavigationStack.Count > 1)
-            await Navigation.PopAsync();
-        else
-            Rebuild();
+            if (Navigation.NavigationStack.Count > 1)
+                await Navigation.PopAsync();
+            else
+                Rebuild();
+        }
+        finally
+        {
+            _busy = false;
+        }
     }
 }

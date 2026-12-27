@@ -92,7 +92,7 @@ still outside the devices; leave it off and no notification leaves the app.
 ```
 TeamToDo.Core        domain, state machine, permissions, protocol, identity, localisation
 TeamToDo.App         .NET MAUI (Windows, Android, iOS, Mac Catalyst)
-TeamToDo.Scenarios   141 checks with three users
+TeamToDo.Scenarios   142 checks with three users
 TeamToDo.SelfCheck   32 checks of the specification
 ```
 
@@ -127,7 +127,7 @@ Settings → Your identity).
 ```powershell
 dotnet workload install maui-windows android
 dotnet build TeamToDo.Core/TeamToDo.Core.csproj
-dotnet run --project TeamToDo.Scenarios/TeamToDo.Scenarios.csproj   # 141 checks
+dotnet run --project TeamToDo.Scenarios/TeamToDo.Scenarios.csproj   # 142 checks
 dotnet run --project TeamToDo.SelfCheck/TeamToDo.SelfCheck.csproj   # 32 checks
 dotnet build TeamToDo.App/TeamToDo.App.csproj -f net11.0-windows10.0.19041.0
 dotnet build TeamToDo.App/TeamToDo.App.csproj -f net11.0-android

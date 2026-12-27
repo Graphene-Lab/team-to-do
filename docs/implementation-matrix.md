@@ -76,6 +76,7 @@ reputation). Verified by `§5 permission matrix`.
 |---|---|---|
 | Create team, invite, join | `CreateTeam`, `GetInviteLink`, `JoinTeam` | `§4.2`, protocol end-to-end |
 | Add a known contact directly (owner), invite link in chat (admin) | `AddableContacts`, `AddMember`, `InviteByChat`, `RetryPendingInvites` | `IN01`–`IN05` |
+| Invite link always built from the owner's membership (also when an admin renames the team or shares it) | `BuildInviteLink` (`CreateTeam`, `UpdateTeam`, `GetInviteLink`) | `IN06` |
 | Create list, reorder, archive | `CreateList`, `ReorderLists`, `ArchiveList` | `AC-02` |
 | Create and send task, mode A and B | `CreateTask` | `AC-02`, `AC-03` |
 | Transfer | `TransferTask` | `§7.5` |
@@ -279,4 +280,4 @@ dotnet run --project TeamToDo\TeamToDo.SelfCheck\TeamToDo.SelfCheck.csproj      
 | Snapshot built before the acceptance does not downgrade my own active membership | `ApplySyncSnapshot` guard |
 | Removing a member drops a pending invitation | `RemoveMember` |
 | Strings in the six languages | `L.AddFromContacts`, `InvitePending`, `NoAddableContacts`, `MemberAdded`, `InviteSent`, `SendInviteLink`, `JoinFromChat`, `InviteNotDelivered` |
-| Scenarios | `IN01`–`IN05` in `TeamToDo.Scenarios/Cases.Invites.cs` |
+| Scenarios | `IN01`–`IN06` in `TeamToDo.Scenarios/Cases.Invites.cs` |

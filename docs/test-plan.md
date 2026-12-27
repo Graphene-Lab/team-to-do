@@ -155,3 +155,4 @@ Il comando rigenera questo piano e il file `test-report.md` con l'esito.
 | IN03 | Inviti | Un admin non può aggiungere direttamente: manda il link di invito in chat |
 | IN04 | Inviti | Invito mai confermato: scade, il membro viene tolto e l'owner è avvisato |
 | IN05 | Inviti | L'agent abbinato si aggiunge dai contatti come un membro qualsiasi |
+| IN06 | Inviti | Il link rigenerato da un admin porta la chiave del proprietario: il nuovo contatto entra |
