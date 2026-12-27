@@ -139,6 +139,8 @@ public sealed partial class TeamToDoService
     {
         var task = FindTask(taskId) ?? throw new DomainException(DomainError.NotFound);
         TaskRules.EnsureNotTerminal(task);
+        if (task.State is TaskState.CompletedByAssignees or TaskState.PendingApproval or TaskState.Approved)
+            throw new DomainException(DomainError.InvalidTransition);
         EnsureActiveMember(task.TeamId);
         PermissionMatrix.Ensure(TeamAction.AssignTask, ActorFor(task));
 
@@ -264,7 +266,7 @@ public sealed partial class TeamToDoService
             ListId = task.ListId,
             Title = task.Title,
             Description = task.Description,
-            CreatedBy = MeId,
+            CreatedBy = task.CreatedBy,
             DueAt = nextDue,
             StartAt = length != null ? nextDue.Value - length.Value : null,
             EstimatedMinutes = task.EstimatedMinutes,
@@ -628,8 +630,9 @@ public sealed partial class TeamToDoService
             throw new DomainException(DomainError.NotFound);
         if (assignment.State is AssignmentState.Accepted or AssignmentState.InProgress or AssignmentState.Completed)
             return;
+        // An overdue task can still be accepted: the due date passed while the assignee had not answered yet.
         if (assignment.State != AssignmentState.PendingAcceptance ||
-            task.State is not (TaskState.PendingAcceptance or TaskState.Accepted))
+            task.State is not (TaskState.PendingAcceptance or TaskState.Accepted or TaskState.Overdue))
             throw new DomainException(DomainError.InvalidTransition);
 
         assignment.State = AssignmentState.Accepted;
@@ -819,6 +822,7 @@ public sealed partial class TeamToDoService
             case Command.TaskRejectCompletion:
                 EnsureRequesterOrAdmin(isRequester, isAdmin);
                 RejectCompletionCore(task, payload.Reason, now);
+                Audit(task, "CompletionRejected", null, payload.Reason, payload.Reason);
                 break;
             case Command.TaskReopen:
                 EnsureAssignmentActor(assignment, senderId, isAdmin);

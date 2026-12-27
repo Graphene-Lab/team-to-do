@@ -288,8 +288,8 @@ internal static class StringsEn
         [L.ScanPairingDone] = "PhoneMissionTool paired",
         [L.ScanPairingFailed] = "Pairing failed",
         [L.ScanQrUnknown] = "Unrecognized QR code",
-        [L.AgentUpdateHeader] = "Agent update ({0})",
-        [L.AgentCompletedHeader] = "Agent completed the task ({0})",
-        [L.AgentFailedHeader] = "Agent stopped ({0})"
+        [L.AgentUpdateHeader] = "Agent update",
+        [L.AgentCompletedHeader] = "Agent completed the task",
+        [L.AgentFailedHeader] = "Agent stopped"
     };
 }

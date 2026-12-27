@@ -98,5 +98,75 @@ internal static partial class Cases
             Assert(h.A.Members(team.TeamId).Any(x => x.UserId == "9" && x.DisplayName == "Ambrogio"),
                 "membro rinominato");
         });
+
+        yield return new("AG05", "Agente", "Un task workflow scaduto prima dell'accettazione si accetta lo stesso", () =>
+        {
+            using var h = Harness.Create();
+            var agent = h.AddPeer("9", "PUB-9", "Steward");
+            var team = h.A.CreateTeam("Casa", TeamMode.Workflow);
+            h.A.AddAgent(AgentCard());
+            h.Wait(() => agent.State.Teams.Any(x => x.TeamId == team.TeamId) &&
+                         agent.State.Memberships.Any(x => x.TeamId == team.TeamId && x.UserId == "9" &&
+                                                          x.Status == MembershipStatus.Active), "l'agent ha il team");
+            var list = h.A.CreateList(team.TeamId, "Backlog");
+            h.Wait(() => agent.Lists(team.TeamId).Count == 1, "lista");
+            var task = h.A.CreateTask(team.TeamId, list.ListId, "Scaduto in attesa", dueAt: h.Clock.Now.AddHours(1),
+                assigneeIds: new[] { "9" });
+            h.Wait(() => agent.State.Tasks.Any(x => x.TaskId == task.TaskId), "il task arriva all'agent");
+
+            h.Clock.Advance(TimeSpan.FromHours(2));
+            agent.Tick();
+            h.Wait(() => agent.State.Tasks.First(x => x.TaskId == task.TaskId).State == TaskState.Overdue,
+                "il task è scaduto");
+            agent.AcceptTask(task.TaskId);
+            agent.StartTask(task.TaskId);
+            agent.CompleteTask(task.TaskId, "fatto in ritardo");
+            h.Wait(() => h.A.State.Tasks.First(x => x.TaskId == task.TaskId).State == TaskState.PendingApproval,
+                "completato dopo la scadenza");
+            Assert(h.A.State.Tasks.First(x => x.TaskId == task.TaskId).Assignments.Any(a =>
+                a.UserId == "9" && a.State == AssignmentState.Completed), "assignment completato");
+        });
+
+        yield return new("AG06", "Agente", "Un task chiuso non si riassegna", () =>
+        {
+            using var h = Harness.Create();
+            var team = h.A.CreateTeam("Casa", TeamMode.Simple);
+            h.A.AddAgent(AgentCard());
+            h.Wait(() => h.A.Members(team.TeamId).Any(x => x.UserId == "9" && x.Status == MembershipStatus.Active),
+                "l'agent è nel team");
+            var list = h.A.CreateList(team.TeamId, "Backlog");
+            var task = h.A.CreateTask(team.TeamId, list.ListId, "Gia fatto", dueAt: h.Clock.Now.AddDays(1),
+                assigneeIds: new[] { h.A.MeId });
+            h.A.StartTask(task.TaskId);
+            h.A.CompleteTask(task.TaskId, "fatto");
+            var refused = false;
+            try { h.A.AssignTask(task.TaskId, new[] { "9" }); }
+            catch (DomainException ex) { refused = ex.Error == DomainError.InvalidTransition; }
+            Assert(refused, "riassegnare un task chiuso viene rifiutato");
+        });
+
+        yield return new("AG07", "Agente", "La ricorrenza creata dall'agent resta del richiedente", () =>
+        {
+            using var h = Harness.Create();
+            var agent = h.AddPeer("9", "PUB-9", "Steward");
+            var team = h.A.CreateTeam("Casa", TeamMode.Workflow);
+            h.A.AddAgent(AgentCard());
+            h.Wait(() => agent.State.Teams.Any(x => x.TeamId == team.TeamId) &&
+                         agent.State.Memberships.Any(x => x.TeamId == team.TeamId && x.UserId == "9" &&
+                                                          x.Status == MembershipStatus.Active), "l'agent ha il team");
+            var list = h.A.CreateList(team.TeamId, "Backlog");
+            h.Wait(() => agent.Lists(team.TeamId).Count == 1, "lista");
+            var task = h.A.CreateTask(team.TeamId, list.ListId, "Controllo giornaliero", dueAt: h.Clock.Now.AddDays(1),
+                assigneeIds: new[] { "9" }, recurrence: Recurrence.Daily);
+            h.Wait(() => agent.State.Tasks.Any(x => x.TaskId == task.TaskId), "il task arriva all'agent");
+
+            agent.AcceptTask(task.TaskId);
+            agent.StartTask(task.TaskId);
+            agent.CompleteTask(task.TaskId, "fatto");
+            h.Wait(() => h.A.State.Tasks.Any(x => x.TaskId != task.TaskId && x.Title == "Controllo giornaliero"),
+                "la ricorrenza arriva al boss");
+            var clone = h.A.State.Tasks.First(x => x.TaskId != task.TaskId && x.Title == "Controllo giornaliero");
+            Assert(clone.CreatedBy == h.A.MeId, "la ricorrenza resta del richiedente");
+        });
     }
 }

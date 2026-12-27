@@ -1,8 +1,8 @@
 # Report dei test — Team To Do
 
-- Data: 2026-12-27 01:15:29
+- Data: 2026-12-27 07:56:35
 - Ambiente: Microsoft Windows NT 10.0.26300.0 · .NET 10.0.16
-- Controlli: 127 · passati 127 · falliti 0
+- Controlli: 130 · passati 130 · falliti 0
 - Esito: **superato**
 
 | ID | Area | Cosa si verifica | Esito | Dettaglio |
@@ -134,6 +134,9 @@
 | AG02 | Agente | Il task assegnato all'agent gli arriva e lui lo accetta | ✅ |  |
 | AG04 | Agente | Uno snapshot arrivato prima del team crea comunque team, membri e task | ✅ |  |
 | AG03 | Agente | Il nuovo nome dell'agent rinomina anche il contatto | ✅ |  |
+| AG05 | Agente | Un task workflow scaduto prima dell'accettazione si accetta lo stesso | ✅ |  |
+| AG06 | Agente | Un task chiuso non si riassegna | ✅ |  |
+| AG07 | Agente | La ricorrenza creata dall'agent resta del richiedente | ✅ |  |
 
 ## Note
 

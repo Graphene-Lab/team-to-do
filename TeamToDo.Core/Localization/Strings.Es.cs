@@ -288,8 +288,8 @@ internal static class StringsEs
         [L.ScanPairingDone] = "PhoneMissionTool emparejado",
         [L.ScanPairingFailed] = "Error de emparejamiento",
         [L.ScanQrUnknown] = "Código QR no reconocido",
-        [L.AgentUpdateHeader] = "Actualización del agente ({0})",
-        [L.AgentCompletedHeader] = "El agente ha completado la tarea ({0})",
-        [L.AgentFailedHeader] = "El agente se detuvo ({0})"
+        [L.AgentUpdateHeader] = "Actualización del agente",
+        [L.AgentCompletedHeader] = "El agente ha completado la tarea",
+        [L.AgentFailedHeader] = "El agente se detuvo"
     };
 }

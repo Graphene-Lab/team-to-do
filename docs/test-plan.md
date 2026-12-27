@@ -141,3 +141,6 @@ Il comando rigenera questo piano e il file `test-report.md` con l'esito.
 | AG02 | Agente | Il task assegnato all'agent gli arriva e lui lo accetta |
 | AG04 | Agente | Uno snapshot arrivato prima del team crea comunque team, membri e task |
 | AG03 | Agente | Il nuovo nome dell'agent rinomina anche il contatto |
+| AG05 | Agente | Un task workflow scaduto prima dell'accettazione si accetta lo stesso |
+| AG06 | Agente | Un task chiuso non si riassegna |
+| AG07 | Agente | La ricorrenza creata dall'agent resta del richiedente |

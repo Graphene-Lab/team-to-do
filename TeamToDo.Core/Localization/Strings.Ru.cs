@@ -288,8 +288,8 @@ internal static class StringsRu
         [L.ScanPairingDone] = "PhoneMissionTool сопряжён",
         [L.ScanPairingFailed] = "Ошибка сопряжения",
         [L.ScanQrUnknown] = "Неизвестный QR-код",
-        [L.AgentUpdateHeader] = "Обновление агента ({0})",
-        [L.AgentCompletedHeader] = "Агент завершил задачу ({0})",
-        [L.AgentFailedHeader] = "Агент остановился ({0})"
+        [L.AgentUpdateHeader] = "Обновление агента",
+        [L.AgentCompletedHeader] = "Агент завершил задачу",
+        [L.AgentFailedHeader] = "Агент остановился"
     };
 }
