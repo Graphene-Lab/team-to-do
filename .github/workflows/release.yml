@@ -56,6 +56,19 @@ jobs:
           & $iscc "installer\TeamToDo.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
 
+      - name: Version from the tag
+        id: ver
+        shell: bash
+        run: |
+          TAG="${{ inputs.version || github.ref_name }}"
+          V="${TAG#v}"
+          IFS=. read -r MA MI PA <<< "$V"
+          MA=${MA:-1}; MI=${MI:-0}; PA=${PA:-0}
+          CODE=$((MA*10000 + MI*100 + PA))
+          echo "display=$V" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "Android version: $V (code $CODE)"
+
       - name: Read the Android keystore
         id: keystore
         shell: bash
@@ -69,31 +82,48 @@ jobs:
             echo "present=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Publish Android (release key)
-        if: steps.keystore.outputs.present == 'true'
+      # The release key is required: a debug-signed APK can neither update the installed app
+      # (signature mismatch) nor be uploaded to Google Play. The keystore is the Play upload key
+      # (CN=Android Debug, SHA-256 95:94:6B:99:...:A2), stored only as repository secrets.
+      - name: Require the Android release keystore
+        if: steps.keystore.outputs.present != 'true'
+        run: |
+          echo "::error::ANDROID_KEYSTORE_BASE64 secret is missing: the Android app must be signed with the release key."
+          exit 1
+
+      - name: Publish Android APK (release key)
         run: >
           dotnet publish TeamToDo.App/TeamToDo.App.csproj
           -f net11.0-android -c Release -p:AndroidPackageFormat=apk
+          -p:ApplicationDisplayVersion=${{ steps.ver.outputs.display }}
+          -p:ApplicationVersion=${{ steps.ver.outputs.code }}
           -p:AndroidKeyStore=true -p:AndroidSigningKeyStore=android.keystore
           -p:AndroidSigningKeyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
           -p:AndroidSigningKeyPass=${{ secrets.ANDROID_KEY_PASS }}
           -p:AndroidSigningStorePass=${{ secrets.ANDROID_STORE_PASS }}
           -o publish/android
 
-      - name: Publish Android (development key)
-        if: steps.keystore.outputs.present != 'true'
+      - name: Publish Android AAB for Google Play (release key)
         run: >
           dotnet publish TeamToDo.App/TeamToDo.App.csproj
-          -f net11.0-android -c Release -p:AndroidPackageFormat=apk
-          -p:AndroidKeyStore=false
-          -o publish/android
+          -f net11.0-android -c Release -p:AndroidPackageFormat=aab
+          -p:ApplicationDisplayVersion=${{ steps.ver.outputs.display }}
+          -p:ApplicationVersion=${{ steps.ver.outputs.code }}
+          -p:AndroidKeyStore=true -p:AndroidSigningKeyStore=android.keystore
+          -p:AndroidSigningKeyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
+          -p:AndroidSigningKeyPass=${{ secrets.ANDROID_KEY_PASS }}
+          -p:AndroidSigningStorePass=${{ secrets.ANDROID_STORE_PASS }}
+          -o publish/android-aab
 
-      - name: Collect the APK
+      - name: Collect the Android artifacts
         shell: pwsh
         run: |
           $apk = Get-ChildItem publish/android -Filter *.apk -Recurse | Select-Object -First 1
           if (-not $apk) { throw "APK not found" }
           Copy-Item $apk.FullName publish/TeamToDo-android.apk
+          $aab = Get-ChildItem publish/android-aab -Filter *.aab -Recurse | Select-Object -First 1
+          if (-not $aab) { throw "AAB not found" }
+          Copy-Item $aab.FullName publish/TeamToDo-android.aab
 
       - name: Create the release
         uses: softprops/action-gh-release@v2
@@ -105,3 +135,4 @@ jobs:
             publish/TeamToDo-windows-x64-setup.exe
             publish/TeamToDo-windows-x64.zip
             publish/TeamToDo-android.apk
+            publish/TeamToDo-android.aab
