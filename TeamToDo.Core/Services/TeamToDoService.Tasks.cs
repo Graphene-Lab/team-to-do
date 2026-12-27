@@ -765,11 +765,13 @@ public sealed partial class TeamToDoService
         if (existing == null)
         {
             State.Tasks.Add(task);
+            ReplayOrphans(task.TaskId);
         }
         else
         {
             if (task.UpdatedUtc < existing.UpdatedUtc)
                 return;
+            MergeTaskCollections(task, existing);
             var index = State.Tasks.IndexOf(existing);
             State.Tasks[index] = task;
         }
@@ -777,13 +779,41 @@ public sealed partial class TeamToDoService
         // The notifications of a new task are pushed by the sender, so no local one is raised here.
     }
 
-    private void ApplyTaskCommand(Command command, TaskActionPayload payload, string senderId)
+    /// <summary>Keeps the collections of the replaced task that the incoming copy does not carry
+    /// (comments, attachments, voice notes, subtasks, history): an upsert built before them must not
+    /// erase them.</summary>
+    private static void MergeTaskCollections(TaskItem target, TaskItem source)
+    {
+        foreach (var comment in source.Comments ?? new List<Comment>())
+            if (target.Comments.All(x => x.CommentId != comment.CommentId))
+                target.Comments.Add(comment);
+        target.Comments = target.Comments.OrderByDescending(x => x.CreatedUtc).ToList();
+        foreach (var attachment in source.Attachments ?? new List<Attachment>())
+            if (target.Attachments.All(x => x.AttachmentId != attachment.AttachmentId))
+                target.Attachments.Add(attachment);
+        foreach (var note in source.VoiceNotes ?? new List<VoiceNote>())
+            if (target.VoiceNotes.All(x => x.VoiceNoteId != note.VoiceNoteId))
+                target.VoiceNotes.Add(note);
+        foreach (var subtask in source.Subtasks ?? new List<Subtask>())
+            if (target.Subtasks.All(x => x.SubtaskId != subtask.SubtaskId))
+                target.Subtasks.Add(subtask);
+        foreach (var entry in source.History ?? new List<TaskHistoryEntry>())
+            if (target.History.All(x => x.HistoryId != entry.HistoryId))
+                target.History.Add(entry);
+        target.History = target.History.OrderByDescending(x => x.Utc).ToList();
+    }
+
+    private void ApplyTaskCommand(Command command, TaskActionPayload payload, ProtocolEnvelope envelope)
     {
         if (payload == null)
             return;
+        var senderId = envelope?.SenderId;
         var task = FindTask(payload.TaskId);
         if (task == null)
+        {
+            HoldOrphan(payload.TaskId, command, envelope);
             return;
+        }
 
         var sender = EnsureSender(task.TeamId, senderId);
         var isAdmin = sender.Role is TeamRole.Owner or TeamRole.Admin;
@@ -895,9 +925,15 @@ public sealed partial class TeamToDoService
 
         var existing = FindTask(payload.Task.TaskId);
         if (existing == null)
+        {
             State.Tasks.Add(payload.Task);
+            ReplayOrphans(payload.Task.TaskId);
+        }
         else
+        {
+            MergeTaskCollections(payload.Task, existing);
             State.Tasks[State.Tasks.IndexOf(existing)] = payload.Task;
+        }
     }
 
     private void ApplyDueDateChanged(DueDateChangedPayload payload, ProtocolEnvelope envelope)
@@ -906,7 +942,10 @@ public sealed partial class TeamToDoService
             return;
         var task = FindTask(payload.TaskId);
         if (task == null)
+        {
+            HoldOrphan(payload.TaskId, Command.TaskDueDateChanged, envelope);
             return;
+        }
         var sender = EnsureSender(task.TeamId, envelope.SenderId);
         var team = FindTeam(task.TeamId);
         var isAssignee = task.Assignments.Any(x => x.UserId == envelope.SenderId &&

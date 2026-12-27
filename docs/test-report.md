@@ -1,8 +1,8 @@
 # Report dei test — Team To Do
 
-- Data: 2026-12-27 07:56:35
+- Data: 2026-12-27 09:08:52
 - Ambiente: Microsoft Windows NT 10.0.26300.0 · .NET 10.0.16
-- Controlli: 130 · passati 130 · falliti 0
+- Controlli: 136 · passati 136 · falliti 0
 - Esito: **superato**
 
 | ID | Area | Cosa si verifica | Esito | Dettaglio |
@@ -137,6 +137,12 @@
 | AG05 | Agente | Un task workflow scaduto prima dell'accettazione si accetta lo stesso | ✅ |  |
 | AG06 | Agente | Un task chiuso non si riassegna | ✅ |  |
 | AG07 | Agente | La ricorrenza creata dall'agent resta del richiedente | ✅ |  |
+| CH01 | Chat | Due contatti si scrivono in chat: consegna, risposta e non letti | ✅ |  |
+| CH02 | Chat | Si può scrivere all'agent abbinato, che risponde come contatto | ✅ |  |
+| CH03 | Chat | Messaggio vuoto o contatto sconosciuto rifiutati | ✅ |  |
+| OR01 | Chat | Un comando arrivato prima del task viene applicato quando il task arriva | ✅ |  |
+| MR01 | Chat | Un TaskUpsert non cancella i commenti arrivati dopo la sua costruzione | ✅ |  |
+| AG08 | Agente | Un doppio completamento di un task ricorrente non crea due cloni | ✅ |  |
 
 ## Note
 

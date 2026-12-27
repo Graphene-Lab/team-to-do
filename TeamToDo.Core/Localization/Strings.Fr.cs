@@ -290,6 +290,14 @@ internal static class StringsFr
         [L.ScanQrUnknown] = "Code QR non reconnu",
         [L.AgentUpdateHeader] = "Mise à jour de l'agent",
         [L.AgentCompletedHeader] = "L'agent a terminé la tâche",
-        [L.AgentFailedHeader] = "L'agent s'est arrêté"
+        [L.AgentFailedHeader] = "L'agent s'est arrêté",
+        [L.Chat] = "Chat",
+        [L.NoMessages] = "Aucun message pour l'instant",
+        [L.WriteMessage] = "Écrire un message",
+        [L.Unread] = "Non lus",
+        [L.ErrorMessageRequired] = "Écrivez d'abord un message",
+        [L.AgentNoChange] = "Le cycle s'est terminé sans modification de la tâche.",
+        [L.AgentChatReceived] = "Message reçu : je le traite dans la tâche \"{0}\".",
+        [L.AgentChatNewTask] = "Message reçu : j'ai créé la tâche \"{0}\"."
     };
 }

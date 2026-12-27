@@ -290,6 +290,14 @@ internal static class StringsDe
         [L.ScanQrUnknown] = "QR-Code nicht erkannt",
         [L.AgentUpdateHeader] = "Agent-Aktualisierung",
         [L.AgentCompletedHeader] = "Der Agent hat die Aufgabe abgeschlossen",
-        [L.AgentFailedHeader] = "Der Agent wurde gestoppt"
+        [L.AgentFailedHeader] = "Der Agent wurde gestoppt",
+        [L.Chat] = "Chat",
+        [L.NoMessages] = "Noch keine Nachrichten",
+        [L.WriteMessage] = "Nachricht schreiben",
+        [L.Unread] = "Ungelesen",
+        [L.ErrorMessageRequired] = "Schreiben Sie zuerst eine Nachricht",
+        [L.AgentNoChange] = "Der Lauf endete ohne Änderung an der Aufgabe.",
+        [L.AgentChatReceived] = "Nachricht erhalten: ich bearbeite sie in der Aufgabe \"{0}\".",
+        [L.AgentChatNewTask] = "Nachricht erhalten: ich habe die Aufgabe \"{0}\" erstellt."
     };
 }

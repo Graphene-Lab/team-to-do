@@ -148,6 +148,7 @@ public sealed class Localizer
         DomainError.InvalidPeriod => L.ErrorInvalidPeriod,
         DomainError.PinRequired => L.PinRequired,
         DomainError.WrongPin => L.WrongPin,
+        DomainError.MessageRequired => L.ErrorMessageRequired,
         _ => L.Error
     };
 

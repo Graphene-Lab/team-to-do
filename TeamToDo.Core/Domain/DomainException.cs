@@ -30,7 +30,8 @@ public enum DomainError
     InvalidPeriod,
     PinRequired,
     WrongPin,
-    DisplayNameRequired
+    DisplayNameRequired,
+    MessageRequired
 }
 
 /// <summary>Exception raised when a rule of the functional specification is violated.</summary>

@@ -117,7 +117,10 @@ public sealed partial class TeamToDoService
             return;
         var task = FindTask(comment.TaskId);
         if (task == null)
+        {
+            HoldOrphan(comment.TaskId, Command.CommentAdd, envelope);
             return;
+        }
         if (envelope != null)
             EnsureSender(task.TeamId, envelope.SenderId);
         if (task.Comments.Any(x => x.CommentId == comment.CommentId))
@@ -131,7 +134,12 @@ public sealed partial class TeamToDoService
         if (attachment == null)
             return;
         var task = FindTask(attachment.TaskId);
-        if (task == null || task.Attachments.Any(x => x.AttachmentId == attachment.AttachmentId))
+        if (task == null)
+        {
+            HoldOrphan(attachment.TaskId, Command.AttachmentAdd, envelope);
+            return;
+        }
+        if (task.Attachments.Any(x => x.AttachmentId == attachment.AttachmentId))
             return;
         if (envelope != null)
             EnsureSender(task.TeamId, envelope.SenderId);
@@ -144,7 +152,12 @@ public sealed partial class TeamToDoService
         if (note == null)
             return;
         var task = FindTask(note.TaskId);
-        if (task == null || task.VoiceNotes.Any(x => x.VoiceNoteId == note.VoiceNoteId))
+        if (task == null)
+        {
+            HoldOrphan(note.TaskId, Command.VoiceNoteAdd, envelope);
+            return;
+        }
+        if (task.VoiceNotes.Any(x => x.VoiceNoteId == note.VoiceNoteId))
             return;
         if (envelope != null)
             EnsureSender(task.TeamId, envelope.SenderId);
@@ -158,7 +171,10 @@ public sealed partial class TeamToDoService
             return;
         var task = FindTask(subtask.TaskId);
         if (task == null)
+        {
+            HoldOrphan(subtask.TaskId, Command.SubtaskUpsert, envelope);
             return;
+        }
         if (envelope != null)
             EnsureSender(task.TeamId, envelope.SenderId);
         var existing = task.Subtasks.FirstOrDefault(x => x.SubtaskId == subtask.SubtaskId);
@@ -180,7 +196,12 @@ public sealed partial class TeamToDoService
         if (payload == null)
             return;
         var task = FindTask(payload.TaskId);
-        var assignment = task?.Assignments.FirstOrDefault(x => x.AssignmentId == payload.AssignmentId);
+        if (task == null)
+        {
+            HoldOrphan(payload.TaskId, Command.StopwatchUpdate, envelope);
+            return;
+        }
+        var assignment = task.Assignments.FirstOrDefault(x => x.AssignmentId == payload.AssignmentId);
         if (assignment == null)
             return;
         if (envelope != null)

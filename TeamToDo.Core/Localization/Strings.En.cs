@@ -290,6 +290,14 @@ internal static class StringsEn
         [L.ScanQrUnknown] = "Unrecognized QR code",
         [L.AgentUpdateHeader] = "Agent update",
         [L.AgentCompletedHeader] = "Agent completed the task",
-        [L.AgentFailedHeader] = "Agent stopped"
+        [L.AgentFailedHeader] = "Agent stopped",
+        [L.Chat] = "Chat",
+        [L.NoMessages] = "No messages yet",
+        [L.WriteMessage] = "Write a message",
+        [L.Unread] = "Unread",
+        [L.ErrorMessageRequired] = "Write a message first",
+        [L.AgentNoChange] = "The run ended without changes to the task.",
+        [L.AgentChatReceived] = "Message received: I'll handle it in the task \"{0}\".",
+        [L.AgentChatNewTask] = "Message received: I created the task \"{0}\"."
     };
 }

@@ -290,6 +290,14 @@ internal static class StringsRu
         [L.ScanQrUnknown] = "Неизвестный QR-код",
         [L.AgentUpdateHeader] = "Обновление агента",
         [L.AgentCompletedHeader] = "Агент завершил задачу",
-        [L.AgentFailedHeader] = "Агент остановился"
+        [L.AgentFailedHeader] = "Агент остановился",
+        [L.Chat] = "Чат",
+        [L.NoMessages] = "Сообщений пока нет",
+        [L.WriteMessage] = "Напишите сообщение",
+        [L.Unread] = "Непрочитанные",
+        [L.ErrorMessageRequired] = "Сначала напишите сообщение",
+        [L.AgentNoChange] = "Запуск завершён без изменений в задаче.",
+        [L.AgentChatReceived] = "Сообщение получено: я обработаю его в задаче \"{0}\".",
+        [L.AgentChatNewTask] = "Сообщение получено: я создал задачу \"{0}\"."
     };
 }

@@ -86,6 +86,9 @@ public enum Command : ushort
     /// <summary>A "Thank You" point was assigned.</summary>
     ThankYouPost = 80,
 
+    /// <summary>A direct message (chat) between two contacts.</summary>
+    DirectMessage = 90,
+
     /// <summary>Ask a peer for a snapshot of the shared teams.</summary>
     SyncRequest = 100,
     /// <summary>Snapshot of the shared teams, used to restore a device.</summary>

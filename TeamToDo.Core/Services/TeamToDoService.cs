@@ -247,6 +247,50 @@ public sealed partial class TeamToDoService : IDisposable
 
     private readonly System.Collections.Concurrent.ConcurrentQueue<(Command Command, ProtocolEnvelope Envelope)> _pending = new();
 
+    // Commands received for a task not known yet (a command can overtake the TaskUpsert that
+    // introduces the task): kept bounded and replayed when the task arrives.
+    private readonly List<(string TaskId, Command Command, ProtocolEnvelope Envelope)> _orphans = new();
+
+    /// <summary>Keeps a command whose task is not known yet, so it is applied when the task arrives.</summary>
+    internal bool HoldOrphan(string taskId, Command command, ProtocolEnvelope envelope)
+    {
+        if (string.IsNullOrEmpty(taskId) || envelope == null)
+            return false;
+        if (_orphans.Count >= 64)
+            _orphans.RemoveAt(0);
+        _orphans.Add((taskId, command, envelope));
+        Diag.Log($"held {command} for unknown task {taskId}");
+        return true;
+    }
+
+    /// <summary>Applies in arrival order the commands held for a task that has just arrived.</summary>
+    private void ReplayOrphans(string taskId)
+    {
+        if (string.IsNullOrEmpty(taskId))
+            return;
+        var matches = _orphans.Where(x => x.TaskId == taskId).ToList();
+        if (matches.Count == 0)
+            return;
+        _orphans.RemoveAll(x => x.TaskId == taskId);
+        foreach (var item in matches)
+        {
+            try
+            {
+                Apply(item.Command, item.Envelope);
+            }
+            catch (DomainException exception)
+            {
+                Diag.Log($"rejected held {item.Command} from {item.Envelope.SenderId}: {exception.Error}");
+                CommandRejected?.Invoke(item.Envelope.SenderId, exception);
+                SendAck(item.Envelope, false, exception.Error);
+            }
+            catch (Exception exception)
+            {
+                Diag.Log($"failed held {item.Command} from {item.Envelope.SenderId}: {exception}");
+            }
+        }
+    }
+
     /// <summary>
     /// Receives a command from the network. The envelope is queued: the state is modified only by
     /// <see cref="ProcessPending"/> (or <see cref="Tick()"/>), so every mutation happens on the caller
@@ -361,7 +405,7 @@ public sealed partial class TeamToDoService : IDisposable
             case Command.TaskReopen:
             case Command.TaskCancel:
             case Command.TaskArchive:
-                ApplyTaskCommand(command, envelope.PayloadAs<TaskActionPayload>(), envelope.SenderId);
+                ApplyTaskCommand(command, envelope.PayloadAs<TaskActionPayload>(), envelope);
                 break;
             case Command.TaskTransfer:
                 ApplyTaskTransfer(envelope.PayloadAs<TaskTransferPayload>(), envelope);
@@ -401,6 +445,9 @@ public sealed partial class TeamToDoService : IDisposable
                 break;
             case Command.ThankYouPost:
                 ApplyThankYou(envelope.PayloadAs<ThankYouPoint>(), envelope);
+                break;
+            case Command.DirectMessage:
+                ApplyDirectMessage(envelope.PayloadAs<DirectMessage>(), envelope);
                 break;
             case Command.SyncRequest:
                 AnswerSyncRequest(envelope.PayloadAs<SyncRequestPayload>(), envelope);
@@ -463,6 +510,7 @@ public sealed partial class TeamToDoService : IDisposable
         State.Notifications.Clear();
         State.ThankYouPoints.Clear();
         State.Broadcasts.Clear();
+        State.DirectMessages.Clear();
         State.KnownUsers.Clear();
         State.ProcessedMessages.Clear();
         State.Settings = new AppSettings();

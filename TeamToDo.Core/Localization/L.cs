@@ -318,8 +318,18 @@ public static class L
     public const string ErrorTaskNotAccessible = "ErrorTaskNotAccessible";
     public const string ErrorAlreadyScored = "ErrorAlreadyScored";
 
+    // Chat
+    public const string Chat = "Chat";
+    public const string NoMessages = "NoMessages";
+    public const string WriteMessage = "WriteMessage";
+    public const string Unread = "Unread";
+    public const string ErrorMessageRequired = "ErrorMessageRequired";
+
     // Agent progress comments (PhoneMissionTool)
     public const string AgentUpdateHeader = "AgentUpdateHeader";
     public const string AgentCompletedHeader = "AgentCompletedHeader";
     public const string AgentFailedHeader = "AgentFailedHeader";
+    public const string AgentNoChange = "AgentNoChange";
+    public const string AgentChatReceived = "AgentChatReceived";
+    public const string AgentChatNewTask = "AgentChatNewTask";
 }

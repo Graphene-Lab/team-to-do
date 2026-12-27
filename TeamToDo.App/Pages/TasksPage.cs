@@ -56,12 +56,14 @@ public sealed class TasksPage : PageBase
         add.WidthRequest = 46;
         var calendarButton = Ui.Button("📅", () => Navigate(new CalendarPage()), false);
         calendarButton.WidthRequest = 46;
+        var chatButton = Ui.Button("💬", () => Navigate(new ChatsPage()), false);
+        chatButton.WidthRequest = 46;
         header.Add(new VerticalStackLayout
         {
             Spacing = 2,
             Children =
             {
-                Ui.Row(add, calendarButton),
+                Ui.Row(add, calendarButton, chatButton),
                 unread > 0 ? Ui.Caption(unread.ToString()) : new BoxView { HeightRequest = 0 }
             }
         }, 1, 0);

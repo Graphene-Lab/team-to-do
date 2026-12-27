@@ -274,6 +274,19 @@ public sealed class BroadcastMessage
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
 }
 
+/// <summary>A direct message exchanged with a contact (chat).</summary>
+public sealed class DirectMessage
+{
+    public string MessageId { get; set; } = Ids.New();
+    public string FromUserId { get; set; }
+    public string FromName { get; set; }
+    public string ToUserId { get; set; }
+    public string Body { get; set; }
+    public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
+    /// <summary>When the recipient read the message, null while unread.</summary>
+    public DateTime? ReadUtc { get; set; }
+}
+
 /// <summary>Audit entry of a task change (specification §9.2, §12.10).</summary>
 public sealed class TaskHistoryEntry
 {

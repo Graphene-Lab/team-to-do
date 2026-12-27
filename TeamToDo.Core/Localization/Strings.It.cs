@@ -290,6 +290,14 @@ internal static class StringsIt
         [L.ScanQrUnknown] = "Codice QR non riconosciuto",
         [L.AgentUpdateHeader] = "Aggiornamento dell'agent",
         [L.AgentCompletedHeader] = "L'agent ha concluso il task",
-        [L.AgentFailedHeader] = "L'agent si è fermato"
+        [L.AgentFailedHeader] = "L'agent si è fermato",
+        [L.Chat] = "Chat",
+        [L.NoMessages] = "Ancora nessun messaggio",
+        [L.WriteMessage] = "Scrivi un messaggio",
+        [L.Unread] = "Da leggere",
+        [L.ErrorMessageRequired] = "Scrivi prima un messaggio",
+        [L.AgentNoChange] = "Il giro si è concluso senza modifiche al task.",
+        [L.AgentChatReceived] = "Messaggio ricevuto: lo tratto nel task \"{0}\".",
+        [L.AgentChatNewTask] = "Messaggio ricevuto: ho creato il task \"{0}\"."
     };
 }

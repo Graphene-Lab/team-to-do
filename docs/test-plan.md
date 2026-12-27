@@ -144,3 +144,9 @@ Il comando rigenera questo piano e il file `test-report.md` con l'esito.
 | AG05 | Agente | Un task workflow scaduto prima dell'accettazione si accetta lo stesso |
 | AG06 | Agente | Un task chiuso non si riassegna |
 | AG07 | Agente | La ricorrenza creata dall'agent resta del richiedente |
+| CH01 | Chat | Due contatti si scrivono in chat: consegna, risposta e non letti |
+| CH02 | Chat | Si può scrivere all'agent abbinato, che risponde come contatto |
+| CH03 | Chat | Messaggio vuoto o contatto sconosciuto rifiutati |
+| OR01 | Chat | Un comando arrivato prima del task viene applicato quando il task arriva |
+| MR01 | Chat | Un TaskUpsert non cancella i commenti arrivati dopo la sua costruzione |
+| AG08 | Agente | Un doppio completamento di un task ricorrente non crea due cloni |

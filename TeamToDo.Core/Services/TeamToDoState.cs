@@ -43,6 +43,7 @@ public sealed class TeamToDoState
     public List<Notification> Notifications { get; set; } = new();
     public List<ThankYouPoint> ThankYouPoints { get; set; } = new();
     public List<BroadcastMessage> Broadcasts { get; set; } = new();
+    public List<DirectMessage> DirectMessages { get; set; } = new();
     public List<UserProfile> KnownUsers { get; set; } = new();
     /// <summary>Identifiers of the messages already applied, used to ignore duplicates.</summary>
     public List<string> ProcessedMessages { get; set; } = new();
