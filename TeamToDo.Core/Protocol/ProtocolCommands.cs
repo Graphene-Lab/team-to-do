@@ -88,6 +88,8 @@ public enum Command : ushort
 
     /// <summary>A direct message (chat) between two contacts.</summary>
     DirectMessage = 90,
+    /// <summary>The sender's own contact card, sent when a contact is added (payload: ContactCardPayload).</summary>
+    ContactCard = 91,
 
     /// <summary>Ask a peer for a snapshot of the shared teams.</summary>
     SyncRequest = 100,

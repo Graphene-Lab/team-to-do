@@ -89,13 +89,19 @@ public sealed partial class TeamToDoService
         Persist();
     }
 
-    /// <summary>Adds a contact read from a contact code or QR.</summary>
+    /// <summary>
+    /// Adds a contact read from a contact code or QR (or paired as the agent). A contact not in the
+    /// address book yet gets our own contact card, so both sides know each other; adding a contact
+    /// already known only refreshes it and sends nothing (a card already known is never answered,
+    /// which stops the card exchange between two users after one round).
+    /// </summary>
     public void AddContact(ContactCardPayload contact)
     {
         if (contact == null || string.IsNullOrWhiteSpace(contact.UserId) ||
             string.IsNullOrWhiteSpace(contact.PublicKey))
             throw new DomainException(DomainError.InvalidInvite);
 
+        var isNew = State.KnownUsers.All(x => x.UserId != contact.UserId);
         var known = State.KnownUsers.FirstOrDefault(x => x.UserId == contact.UserId);
         if (known == null)
         {
@@ -107,6 +113,62 @@ public sealed partial class TeamToDoService
         known.DisplayName = contact.DisplayName;
         known.UpdatedUtc = _clock();
         Persist();
+        if (isNew)
+            SendMyContactCard(contact.UserId, contact.PublicKey);
+    }
+
+    /// <summary>Sends my contact card to a contact: the recipient adds me to its address book and,
+    /// only when I was not known there, answers with its own card.</summary>
+    private void SendMyContactCard(string toUserId, string publicKey)
+    {
+        if (Transport == null || string.IsNullOrWhiteSpace(MeId) || string.IsNullOrWhiteSpace(State.Me?.PublicKey) ||
+            string.IsNullOrWhiteSpace(toUserId) || toUserId == MeId || string.IsNullOrWhiteSpace(publicKey))
+            return;
+
+        var card = new ContactCardPayload
+        {
+            UserId = MeId,
+            DisplayName = State.Me.DisplayName,
+            PublicKey = State.Me.PublicKey
+        };
+        Transport.Send(new ProtocolRecipient(toUserId, publicKey), Command.ContactCard, NewEnvelope(null).WithPayload(card));
+    }
+
+    /// <summary>
+    /// Receives the contact card of another user: the sender is added to the address book when not
+    /// known yet and only then answered with my own card. A card from a user already in the address
+    /// book refreshes its data and is not answered — this is what stops the exchange (A adds B, B
+    /// adds A and answers, A already knows B and stops).
+    /// </summary>
+    private void ApplyContactCard(ContactCardPayload card, ProtocolEnvelope envelope)
+    {
+        if (card == null || string.IsNullOrWhiteSpace(card.UserId) || string.IsNullOrWhiteSpace(envelope?.SenderId))
+            return;
+        if (card.UserId != envelope.SenderId || card.UserId == MeId)
+            return;
+        var key = string.IsNullOrWhiteSpace(card.PublicKey) ? envelope.SenderPublicKey : card.PublicKey;
+        if (string.IsNullOrWhiteSpace(key))
+            return;
+        var name = string.IsNullOrWhiteSpace(card.DisplayName) ? envelope.SenderName : card.DisplayName;
+
+        var known = State.KnownUsers.FirstOrDefault(x => x.UserId == card.UserId);
+        if (known != null)
+        {
+            known.PublicKey = key;
+            if (!string.IsNullOrWhiteSpace(name))
+                known.DisplayName = name;
+            known.UpdatedUtc = _clock();
+            return;
+        }
+
+        State.KnownUsers.Add(new UserProfile
+        {
+            UserId = card.UserId,
+            DisplayName = name,
+            PublicKey = key,
+            UpdatedUtc = _clock()
+        });
+        SendMyContactCard(card.UserId, key);
     }
 
     /// <summary>Contacts known on this device.</summary>

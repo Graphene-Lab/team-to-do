@@ -156,3 +156,8 @@ Il comando rigenera questo piano e il file `test-report.md` con l'esito.
 | IN04 | Inviti | Invito mai confermato: scade, il membro viene tolto e l'owner è avvisato |
 | IN05 | Inviti | L'agent abbinato si aggiunge dai contatti come un membro qualsiasi |
 | IN06 | Inviti | Il link rigenerato da un admin porta la chiave del proprietario: il nuovo contatto entra |
+| CT01 | Contatti | A aggiunge B dal codice: B riceve il contatto di A e risponde; lo scambio si ferma |
+| CT02 | Contatti | Aggiungere di nuovo lo stesso contatto non rispedisce la scheda |
+| CT03 | Contatti | Una scheda da uno sconosciuto lo aggiunge e risponde una volta sola |
+| CT04 | Contatti | Una scheda che dichiara un altro utente viene ignorata |
+| CT05 | Contatti | L'abbinamento dell'agent gli invia la mia scheda e l'agent risponde |

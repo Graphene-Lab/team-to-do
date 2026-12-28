@@ -449,6 +449,9 @@ public sealed partial class TeamToDoService : IDisposable
             case Command.DirectMessage:
                 ApplyDirectMessage(envelope.PayloadAs<DirectMessage>(), envelope);
                 break;
+            case Command.ContactCard:
+                ApplyContactCard(envelope.PayloadAs<ContactCardPayload>(), envelope);
+                break;
             case Command.SyncRequest:
                 AnswerSyncRequest(envelope.PayloadAs<SyncRequestPayload>(), envelope);
                 break;

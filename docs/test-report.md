@@ -1,8 +1,8 @@
 # Report dei test — Team To Do
 
-- Data: 2026-12-27 15:23:33
+- Data: 2026-12-29 00:23:16
 - Ambiente: Microsoft Windows NT 10.0.26300.0 · .NET 10.0.16
-- Controlli: 142 · passati 142 · falliti 0
+- Controlli: 147 · passati 147 · falliti 0
 - Esito: **superato**
 
 | ID | Area | Cosa si verifica | Esito | Dettaglio |
@@ -149,6 +149,11 @@
 | IN04 | Inviti | Invito mai confermato: scade, il membro viene tolto e l'owner è avvisato | ✅ |  |
 | IN05 | Inviti | L'agent abbinato si aggiunge dai contatti come un membro qualsiasi | ✅ |  |
 | IN06 | Inviti | Il link rigenerato da un admin porta la chiave del proprietario: il nuovo contatto entra | ✅ |  |
+| CT01 | Contatti | A aggiunge B dal codice: B riceve il contatto di A e risponde; lo scambio si ferma | ✅ |  |
+| CT02 | Contatti | Aggiungere di nuovo lo stesso contatto non rispedisce la scheda | ✅ |  |
+| CT03 | Contatti | Una scheda da uno sconosciuto lo aggiunge e risponde una volta sola | ✅ |  |
+| CT04 | Contatti | Una scheda che dichiara un altro utente viene ignorata | ✅ |  |
+| CT05 | Contatti | L'abbinamento dell'agent gli invia la mia scheda e l'agent risponde | ✅ |  |
 
 ## Note
 

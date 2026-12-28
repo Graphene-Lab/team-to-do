@@ -78,6 +78,7 @@ recipient answer even when the sender is not in the address book yet.
 | 70 | `TemplateUpsert` | `Template` | Template |
 | 71 | `BroadcastPost` | `BroadcastMessage` | Broadcast |
 | 80 | `ThankYouPost` | `ThankYouPoint` | Thank You point |
+| 91 | `ContactCard` | `ContactCardPayload` | The sender's own contact card, sent when a contact is added |
 | 100 | `SyncRequest` | `SyncRequestPayload` | Ask for a snapshot |
 | 101 | `SyncSnapshot` | `SyncSnapshotPayload` | Snapshot of the shared teams |
 | 200 | `Ack` | `AckPayload` | Positive answer |
@@ -140,6 +141,24 @@ for the first ten attempts, then every 10 minutes, up to 50 attempts or 12 hours
 reached the invitation is withdrawn (`MembershipRemoved`) and the owner gets an `InviteNotDelivered`
 notification. An admin who is not the owner sends the invite link instead (`InviteByChat`), and the
 recipient accepts it from the chat (`JoinTeam`).
+
+### Contact card exchange
+
+```
+adder (A)                                 added (B)
+  | AddContact(code/QR) or AddAgent       |
+  |-- ContactCard(A's card) ------------->|  not in the address book -> add A
+  |<-- ContactCard(B's card) -------------|  answer with my own card
+  | already known -> refresh, stop        |
+```
+
+Adding a contact that is not in the address book yet (`AddContact` from a contact code or QR, and
+`AddAgent` for the paired agent, which goes through `AddContact`) sends the adder's own contact card
+(`Command.ContactCard`, payload `ContactCardPayload`). The recipient adds the sender when it is not in
+its address book yet and answers with its own card; a card from a user already in the address book
+only refreshes its name and key and is **never** answered. The exchange between two users therefore
+stops after one round (A adds B → B adds A and answers → A already knows B and stops), and adding the
+same contact again sends nothing. A card whose `UserId` is not the envelope's `SenderId` is ignored.
 
 ### Workflow task
 
