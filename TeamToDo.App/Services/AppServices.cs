@@ -333,7 +333,7 @@ public sealed class AppServices
                 {
                     _lastReconnectUtc = DateTime.UtcNow;
                     Diag.Log("re-establish connection");
-                    IdentityService.ReEstablishConnection();
+                    _identity.Reconnect();
                 }
 
                 await Service.TickAsync();

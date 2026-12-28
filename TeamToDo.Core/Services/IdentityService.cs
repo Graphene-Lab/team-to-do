@@ -62,6 +62,10 @@ public sealed class IdentityService : IDisposable
     /// <summary>Reactivates the connection with the router when it was lost.</summary>
     public static void ReEstablishConnection() => Context.ReEstablishInternetConnection();
 
+    /// <summary>Reactivates THIS identity's connection with the router when it was lost (the static
+    /// method only reaches the first context of the process, wrong when several identities share it).</summary>
+    public void Reconnect() => Context.ReEstablishConnection();
+
     /// <summary>Transport of the Team To Do protocol over this identity.</summary>
     public EncryptedTransport CreateTransport() => new(Context);
 
