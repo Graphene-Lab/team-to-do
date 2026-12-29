@@ -77,6 +77,23 @@ public sealed class TeamInvite
     public string LastMessageId { get; set; }
 }
 
+/// <summary>
+/// A contact card waiting to be delivered to a new contact: the router does not keep packets for a
+/// device that is off, so the card is sent again (same fast/slow schedule and limits as a pending
+/// invitation) until the contact's app acknowledges it or answers with its own card. The card
+/// exchange itself stops at the recipient's dedup: a card already known is never answered.
+/// </summary>
+public sealed class PendingContactCard
+{
+    public string UserId { get; set; }
+    public string PublicKey { get; set; }
+    public DateTime CreatedUtc { get; set; }
+    public DateTime? LastSentUtc { get; set; }
+    public int Attempts { get; set; }
+    /// <summary>Identifier of the last card envelope sent: the recipient's acknowledgment answers it.</summary>
+    public string LastMessageId { get; set; }
+}
+
 /// <summary>A list of tasks inside a team (specification §4.4).</summary>
 public sealed class TaskList
 {

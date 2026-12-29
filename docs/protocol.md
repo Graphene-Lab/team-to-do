@@ -120,7 +120,13 @@ invitee                         owner                          other members
   |                               |-- MembershipChanged -------------->|
   |<-- SyncSnapshot(team) ---------|                                   |
   |<-- MembershipChanged ----------|                                   |
+  |-- ContactCard(my card) ------->|  owner in my address book -> add B |
+  |<-- ContactCard(owner card) ----|  B already knows the owner -> stop |
 ```
+
+The joiner gets the owner into its address book with the same rule as any new contact (`AddContact`
+with the owner data carried by the link), so its card reaches the owner and the owner gets the joiner
+as a contact too; the exchange stops after one round like any other contact card.
 
 ### Direct add (contact already in the address book)
 
@@ -146,15 +152,20 @@ recipient accepts it from the chat (`JoinTeam`).
 
 ```
 adder (A)                                 added (B)
-  | AddContact(code/QR) or AddAgent       |
+  | AddContact(code/QR), AddAgent or JoinTeam |
   |-- ContactCard(A's card) ------------->|  not in the address book -> add A
+  |<-- Ack(card id) ----------------------|  applied (retry can stop)
   |<-- ContactCard(B's card) -------------|  answer with my own card
   | already known -> refresh, stop        |
 ```
 
-Adding a contact that is not in the address book yet (`AddContact` from a contact code or QR, and
-`AddAgent` for the paired agent, which goes through `AddContact`) sends the adder's own contact card
-(`Command.ContactCard`, payload `ContactCardPayload`). The recipient adds the sender when it is not in
+Adding a contact that is not in the address book yet (`AddContact` from a contact code or QR,
+`AddAgent` for the paired agent and `JoinTeam` for the owner of an invite link, both going through
+`AddContact`) sends the adder's own contact card (`Command.ContactCard`, payload `ContactCardPayload`).
+The card is kept in `TeamToDoState.PendingContactCards` and sent again by `Tick` until the recipient's
+app acknowledges it (or answers with its card): the router does not keep packets for a device that is
+off; same fast/slow schedule and limits as a pending invitation (60 s for ten attempts, then every 10
+minutes, up to 50 attempts or 12 hours). The recipient adds the sender when it is not in
 its address book yet and answers with its own card; a card from a user already in the address book
 only refreshes its name and key and is **never** answered. The exchange between two users therefore
 stops after one round (A adds B → B adds A and answers → A already knows B and stops), and adding the

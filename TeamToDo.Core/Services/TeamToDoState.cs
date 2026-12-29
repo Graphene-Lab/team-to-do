@@ -46,6 +46,8 @@ public sealed class TeamToDoState
     public List<DirectMessage> DirectMessages { get; set; } = new();
     /// <summary>Direct invitations to contacts not acknowledged yet, retried until they answer.</summary>
     public List<TeamInvite> PendingInvites { get; set; } = new();
+    /// <summary>Contact cards to new contacts not acknowledged yet, retried until they answer.</summary>
+    public List<PendingContactCard> PendingContactCards { get; set; } = new();
     public List<UserProfile> KnownUsers { get; set; } = new();
     /// <summary>Identifiers of the messages already applied, used to ignore duplicates.</summary>
     public List<string> ProcessedMessages { get; set; } = new();

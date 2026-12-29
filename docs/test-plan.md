@@ -161,3 +161,5 @@ Il comando rigenera questo piano e il file `test-report.md` con l'esito.
 | CT03 | Contatti | Una scheda da uno sconosciuto lo aggiunge e risponde una volta sola |
 | CT04 | Contatti | Una scheda che dichiara un altro utente viene ignorata |
 | CT05 | Contatti | L'abbinamento dell'agent gli invia la mia scheda e l'agent risponde |
+| CT06 | Contatti | Scheda a un contatto offline: resta in attesa e viene rispedita al tentativo successivo |
+| CT07 | Contatti | Chi entra in un team dal link ha il proprietario in rubrica e gli invia la sua scheda |

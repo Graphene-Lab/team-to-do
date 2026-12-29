@@ -117,12 +117,33 @@ public sealed partial class TeamToDoService
             SendMyContactCard(contact.UserId, contact.PublicKey);
     }
 
-    /// <summary>Sends my contact card to a contact: the recipient adds me to its address book and,
-    /// only when I was not known there, answers with its own card.</summary>
+    /// <summary>
+    /// Sends my contact card to a contact: the recipient adds me to its address book and, only when
+    /// I was not known there, answers with its own card. The card is kept in PendingContactCards and
+    /// sent again until the recipient's app acknowledges it (or answers with its card): the router
+    /// does not keep packets for a device that is off.
+    /// </summary>
     private void SendMyContactCard(string toUserId, string publicKey)
     {
-        if (Transport == null || string.IsNullOrWhiteSpace(MeId) || string.IsNullOrWhiteSpace(State.Me?.PublicKey) ||
-            string.IsNullOrWhiteSpace(toUserId) || toUserId == MeId || string.IsNullOrWhiteSpace(publicKey))
+        if (string.IsNullOrWhiteSpace(toUserId) || toUserId == MeId || string.IsNullOrWhiteSpace(publicKey))
+            return;
+
+        var pending = State.PendingContactCards.FirstOrDefault(x => x.UserId == toUserId);
+        if (pending == null)
+        {
+            pending = new PendingContactCard { UserId = toUserId, CreatedUtc = _clock() };
+            State.PendingContactCards.Add(pending);
+        }
+
+        pending.PublicKey = publicKey;
+        SendContactCard(pending);
+    }
+
+    private void SendContactCard(PendingContactCard pending)
+    {
+        pending.Attempts++;
+        pending.LastSentUtc = _clock();
+        if (Transport == null || string.IsNullOrWhiteSpace(MeId) || string.IsNullOrWhiteSpace(State.Me?.PublicKey))
             return;
 
         var card = new ContactCardPayload
@@ -131,7 +152,45 @@ public sealed partial class TeamToDoService
             DisplayName = State.Me.DisplayName,
             PublicKey = State.Me.PublicKey
         };
-        Transport.Send(new ProtocolRecipient(toUserId, publicKey), Command.ContactCard, NewEnvelope(null).WithPayload(card));
+        var envelope = NewEnvelope(null).WithPayload(card);
+        pending.LastMessageId = envelope.Id;
+        Transport.Send(new ProtocolRecipient(pending.UserId, pending.PublicKey), Command.ContactCard, envelope);
+    }
+
+    /// <summary>
+    /// Sends again the contact cards not acknowledged yet, on the same fast/slow schedule and with
+    /// the same limits as a pending invitation; drops the ones that expired. Returns the number of
+    /// cards attempted.
+    /// </summary>
+    public int RetryPendingContactCards(bool force = false)
+    {
+        if (State.PendingContactCards.Count == 0)
+            return 0;
+
+        var now = _clock();
+        var attempted = 0;
+        var changed = false;
+        foreach (var pending in State.PendingContactCards.ToList())
+        {
+            if (pending.Attempts >= MaxInviteAttempts || now - pending.CreatedUtc > InviteMaxAge)
+            {
+                State.PendingContactCards.Remove(pending);
+                changed = true;
+                continue;
+            }
+
+            if (!force && pending.LastSentUtc != null &&
+                now - pending.LastSentUtc.Value < (pending.Attempts < 10 ? InviteFastRetry : InviteSlowRetry))
+                continue;
+
+            SendContactCard(pending);
+            attempted++;
+            changed = true;
+        }
+
+        if (changed)
+            Persist();
+        return attempted;
     }
 
     /// <summary>
@@ -150,6 +209,11 @@ public sealed partial class TeamToDoService
         if (string.IsNullOrWhiteSpace(key))
             return;
         var name = string.IsNullOrWhiteSpace(card.DisplayName) ? envelope.SenderName : card.DisplayName;
+
+        // The card arrived: the sender's retry can stop (the exchange itself is stopped below by the
+        // dedup: a known contact is refreshed and never answered).
+        State.PendingContactCards.RemoveAll(x => x.UserId == card.UserId);
+        SendAck(envelope, true);
 
         var known = State.KnownUsers.FirstOrDefault(x => x.UserId == card.UserId);
         if (known != null)
@@ -320,6 +384,16 @@ public sealed partial class TeamToDoService
         UpsertMembership(me);
 
         Send(team.TeamId, new[] { invite.OwnerId }, Command.TeamJoin, new TeamJoinPayload { Team = team, Member = me });
+
+        // The owner is a contact of the joiner like any other: the address book gets the owner and
+        // our card is sent to it (a known owner is only refreshed, nothing is sent again).
+        if (!string.IsNullOrWhiteSpace(invite.OwnerId) && !string.IsNullOrWhiteSpace(invite.OwnerPublicKey))
+            AddContact(new ContactCardPayload
+            {
+                UserId = invite.OwnerId,
+                DisplayName = invite.OwnerName,
+                PublicKey = invite.OwnerPublicKey
+            });
 
         Persist();
         return team;

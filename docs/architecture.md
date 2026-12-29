@@ -323,12 +323,15 @@ pasted. Camera permission is requested with `Permissions.RequestAsync<Permission
 manifest/plist entries (`android.permission.CAMERA`, `NSCameraUsageDescription`) must stay in place.
 
 **Contact card exchange.** Adding a contact that is not in the address book yet (`AddContact` from a
-contact code or QR, and `AddAgent` for the paired agent, which goes through `AddContact`) sends the
-adder's own contact card (`Command.ContactCard`); the recipient adds the sender when it is unknown and
-answers with its own card, while a card from a contact already in the address book only refreshes its
-name and key and is never answered. That deduplication is what stops the exchange after one round (A
-adds B → B adds A and answers → A already knows B and stops), and re-adding a known contact sends
-nothing. The flow is in `docs/protocol.md` ("Contact card exchange").
+contact code or QR, `AddAgent` for the paired agent and `JoinTeam` for the owner of the invite link,
+both going through `AddContact`) sends the adder's own contact card (`Command.ContactCard`); the
+recipient adds the sender when it is unknown, acknowledges the card and answers with its own card,
+while a card from a contact already in the address book only refreshes its name and key and is never
+answered. That deduplication is what stops the exchange after one round (A adds B → B adds A and
+answers → A already knows B and stops), and re-adding a known contact sends nothing. The card is kept
+in `TeamToDoState.PendingContactCards` and retried by `Tick` on the same fast/slow schedule and limits
+as `PendingInvites` (the router does not keep packets for a device that is off); the recipient's `Ack`
+removes it. The flow is in `docs/protocol.md` ("Contact card exchange").
 
 ## 10. Localisation — `TeamToDo.Core/Localization`
 

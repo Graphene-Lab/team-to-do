@@ -517,6 +517,7 @@ public sealed partial class TeamToDoService : IDisposable
         State.Broadcasts.Clear();
         State.DirectMessages.Clear();
         State.PendingInvites.Clear();
+        State.PendingContactCards.Clear();
         State.KnownUsers.Clear();
         State.ProcessedMessages.Clear();
         State.Settings = new AppSettings();

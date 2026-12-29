@@ -16,6 +16,7 @@ public sealed partial class TeamToDoService
     {
         var changes = ProcessPending();
         changes += RetryPendingInvites();
+        changes += RetryPendingContactCards();
 
         foreach (var task in State.Tasks.ToList())
         {

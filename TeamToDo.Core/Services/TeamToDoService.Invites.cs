@@ -182,7 +182,13 @@ public sealed partial class TeamToDoService
         var invite = State.PendingInvites.FirstOrDefault(x =>
             x.LastMessageId == payload.MessageId && x.UserId == envelope.SenderId);
         if (invite == null)
+        {
+            // Not an invitation: the acknowledgment may close a pending contact card (the card was
+            // delivered and applied; the card exchange itself is stopped by the recipient's dedup).
+            State.PendingContactCards.RemoveAll(x =>
+                x.LastMessageId == payload.MessageId && x.UserId == envelope.SenderId);
             return;
+        }
 
         State.PendingInvites.Remove(invite);
         var membership = FindMembership(invite.TeamId, invite.UserId);

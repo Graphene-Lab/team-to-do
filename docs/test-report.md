@@ -1,8 +1,8 @@
 # Report dei test — Team To Do
 
-- Data: 2026-12-29 00:23:16
+- Data: 2026-12-29 01:37:52
 - Ambiente: Microsoft Windows NT 10.0.26300.0 · .NET 10.0.16
-- Controlli: 147 · passati 147 · falliti 0
+- Controlli: 149 · passati 149 · falliti 0
 - Esito: **superato**
 
 | ID | Area | Cosa si verifica | Esito | Dettaglio |
@@ -154,6 +154,8 @@
 | CT03 | Contatti | Una scheda da uno sconosciuto lo aggiunge e risponde una volta sola | ✅ |  |
 | CT04 | Contatti | Una scheda che dichiara un altro utente viene ignorata | ✅ |  |
 | CT05 | Contatti | L'abbinamento dell'agent gli invia la mia scheda e l'agent risponde | ✅ |  |
+| CT06 | Contatti | Scheda a un contatto offline: resta in attesa e viene rispedita al tentativo successivo | ✅ |  |
+| CT07 | Contatti | Chi entra in un team dal link ha il proprietario in rubrica e gli invia la sua scheda | ✅ |  |
 
 ## Note
 

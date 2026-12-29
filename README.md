@@ -138,6 +138,13 @@ and the Android APK on every tag `v*` and attaches them to the GitHub release. T
 development key unless the repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`,
 `ANDROID_KEY_PASS` and `ANDROID_STORE_PASS` are set.
 
+Before pushing a `v*` tag, check on https://www.nuget.org/account/trustedpublishing that the
+trusted-publishing policies of `team-to-do` and `EncryptedMessaging` are **Active** (not pending
+activation): a policy in its 7-day window expires without a publish, and the tag then fails at
+`NuGet/login` ("policy has expired") or at restore (`NU1102`) when `EncryptedMessaging` has no new
+package. Play Console: a versionCode can be used once across tracks — to reach Test chiusi - Alpha,
+promote the release from Test interni ("Promuovi release") instead of uploading the same AAB again.
+
 ## Test hooks
 
 | Variable | Effect |
