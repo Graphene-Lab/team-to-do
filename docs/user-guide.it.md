@@ -31,11 +31,13 @@ L'indirizzo del router si può cambiare in **Impostazioni → La tua identità �
 
 Le schede in basso (o in alto, secondo il dispositivo) sono cinque:
 
-- **I Miei Task** — tutti i task assegnati a te, da tutti i team. Puoi filtrare per team, per stato e cercare nel titolo o nella descrizione. Il pulsante **+** crea un nuovo task; l'icona del calendario apre il calendario interno. Ogni scheda mostra il colore del team, lo stato, la scadenza, il riepilogo «X su Y completati» e gli avvisi di scadenza imminente o superata.
+- **I Miei Task** — tutti i task assegnati a te, da tutti i team. Sotto la scritta «Task assegnati a te, da tutti i team» puoi filtrare per team, per stato e cercare nel titolo o nella descrizione. Il pulsante **Nuovo task** crea un task; l'icona del calendario apre il calendario interno. Ogni scheda mostra il colore del team, lo stato, la scadenza, il riepilogo «X su Y completati» e gli avvisi di scadenza imminente o superata.
 - **Team** — i tuoi team. Da qui puoi creare un team o unirti a uno esistente con il codice o il link di invito. Toccando un team si apre la sua pagina con invito, membri, progetti, liste, template, reputazione, messaggio broadcast e regole del team.
 - **Casella di arrivo** — i task della modalità Workflow che attendono la tua accettazione. Per ciascuno puoi accettare o rifiutare indicando un motivo.
-- **Notifiche** — lo storico delle notifiche in-app, con il pulsante **Segna tutto come letto**.
-- **Impostazioni** — identità, connessione al server, contatti e codice QR, lingua, modalità Boss/Impiegato, notifiche e server SMTP, visibilità della reputazione, durata massima delle note vocali, ripristino, uscita e cancellazione dei dati locali.
+- **Contatti** — l'elenco dei contatti (i membri dei team e l'agent abbinato); tocca un contatto per aprire la chat con lui. I messaggi non letti sono indicati accanto al nome.
+- **Scansiona** — la fotocamera legge i codici QR dei contatti e il codice di abbinamento di PhoneMissionTool; nei dispositivi senza fotocamera la scheda è **Impostazioni**.
+
+Nella barra in alto a sinistra la **campanella** apre lo storico delle notifiche e mostra il numero di quelle non lette; l'ingranaggio in alto a destra apre le **Impostazioni** — identità, connessione al server, contatti e codice QR, lingua, modalità Boss/Impiegato, notifiche e server SMTP, visibilità della reputazione, durata massima delle note vocali, ripristino, uscita e cancellazione dei dati locali.
 
 ## 4. Team, ruoli e modalità
 
@@ -131,13 +133,13 @@ La reputazione è rappresentata da un fiore: **sbocciato** per una reputazione p
 
 ## 12. Notifiche e posta elettronica
 
-Nella scheda **Notifiche** trovi lo storico delle notifiche in-app (nuovi task, accettazioni, rifiuti, completamenti, approvazioni, commenti, menzioni, nuovi membri, messaggi broadcast, promemoria, scadenze superate). Il pulsante **Segna tutto come letto** azzera il contatore delle non lette.
+Toccando la **campanella** in alto a sinistra nella barra in alto trovi lo storico delle notifiche in-app (nuovi task, accettazioni, rifiuti, completamenti, approvazioni, commenti, menzioni, nuovi membri, messaggi broadcast, promemoria, scadenze superate); il numero rosso sulla campanella indica quante sono quelle non lette. Il pulsante **Segna tutto come letto** azzera il contatore.
 
 In **Impostazioni** puoi configurare i canali: notifiche in-app, notifiche push (registrate ma non recapitate dal sistema operativo) e notifiche email. Per l'email servono il tuo server SMTP (host, porta, utente, password e indirizzo del mittente) e una cadenza di invio da 10 minuti a 24 ore. La password SMTP è conservata fuori dal file di stato.
 
 ## 13. Contatti e codice QR
 
-In **Impostazioni** la sezione **Il mio contatto** mostra il tuo codice di contatto, anche come codice QR, con i pulsanti per copiarlo o condividerlo. Un'altra persona può aggiungerti come contatto con **Aggiungi contatto**: su Android, iOS e macOS può inquadrare il QR con la fotocamera, su Windows incolla il codice. I contatti conosciuti sono elencati nella stessa sezione. Il codice del contatto contiene il tuo ID e la chiave pubblica, non la passphrase.
+La scheda **Contatti** elenca i tuoi contatti: toccandone uno si apre la chat con quella persona o con l'agent abbinato. In **Impostazioni** la sezione **Il mio contatto** mostra il tuo codice di contatto, anche come codice QR, con i pulsanti per copiarlo o condividerlo. Un'altra persona può aggiungerti come contatto con **Aggiungi contatto**: su Android, iOS e macOS può inquadrare il QR con la fotocamera, su Windows incolla il codice. I contatti conosciuti sono elencati anche nella stessa sezione. Il codice del contatto contiene il tuo ID e la chiave pubblica, non la passphrase.
 
 ## 14. Modalità impiegato e PIN
 

@@ -21,6 +21,7 @@ public sealed class ScanTabPage : ContentPage
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(8) };
     private readonly CameraBarcodeReaderView _camera;
     private readonly Label _status;
+    private readonly TopBar _topBar;
     private int _busy;
     private string _last;
     private DateTime _lastAt = DateTime.MinValue;
@@ -37,6 +38,8 @@ public sealed class ScanTabPage : ContentPage
             Text = texts.Get(L.Settings),
             Command = new Command(async () => await Shell.Current.Navigation.PushAsync(new ProfilePage()))
         });
+        _topBar = new TopBar(this);
+        Shell.SetTitleView(this, _topBar);
 
         _camera = new CameraBarcodeReaderView
         {
@@ -81,14 +84,19 @@ public sealed class ScanTabPage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
+        AppServices.Current.Changed += OnChanged;
+        _topBar.Refresh();
         _ = EnsurePermissionAsync();
     }
 
     protected override void OnDisappearing()
     {
+        AppServices.Current.Changed -= OnChanged;
         base.OnDisappearing();
         _camera.IsDetecting = false;
     }
+
+    private void OnChanged() => MainThread.BeginInvokeOnMainThread(_topBar.Refresh);
 
     private async Task EnsurePermissionAsync()
     {

@@ -293,11 +293,12 @@ commands.
 | Piece | Role |
 |---|---|
 | `MauiProgram` / `App` | Minimal MAUI bootstrap: `AppServices.Start()`, then `SetupPage` when the device has no identity, `AppShell` otherwise |
-| `AppShell` | Five tabs: My Tasks, Teams, Inbox, Notifications, Profile; rebuilt when the language changes |
-| `PageBase` | Base class: rebuilds the content on `Changed`, shows `ErrorRaised` as an alert, `Guard` converts a `DomainException` into a localised alert |
+| `AppShell` | Five tabs: My Tasks, Teams, Inbox, Contacts, Scan (or Settings without a camera); navy top and tab bars on every platform, rebuilt when the language changes |
+| `PageBase` | Base class: rebuilds the content on `Changed`, shows `ErrorRaised` as an alert, `Guard` converts a `DomainException` into a localised alert; adds the settings gear (top-right) and the `TopBar` title view (notifications bell with the unread badge on the left, then the page title) |
+| `TopBar` | `Shell.TitleView` of the pages: white bell with the unread-notification badge that opens `AlertsPage`, then the title bound to `Page.Title`; refreshed by `PageBase.Rebuild` |
 | `Ui`, `Widgets` | Factories for labels, buttons, cards, rows, task cards — the pages stay declarative |
 | `Services/AppServices` | Composition root: data directory, instance id, service, identity, connection, periodic timer, passphrase and SMTP secrets, delete-data |
-| `Pages/*` | `TasksPage`, `TeamsPage`, `InboxPage`, `AlertsPage`, `ProfilePage` (tabs); `TeamPage`, `ListPage`, `TaskPage`, `NewTaskPage`, `CalendarPage`, `ProjectPage`, `ReportsPage`, `ReputationPage`, `ScanPage`, `SetupPage` |
+| `Pages/*` | `TasksPage`, `TeamsPage`, `InboxPage`, `ContactsPage`, `AlertsPage`, `ProfilePage` (tabs and bell target); `ContactsPage` opens `ChatPage` per contact; `TeamPage`, `ListPage`, `TaskPage`, `NewTaskPage`, `CalendarPage`, `ProjectPage`, `ReportsPage`, `ReputationPage`, `ScanPage`, `SetupPage` |
 
 Two rules of this layer:
 

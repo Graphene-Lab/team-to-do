@@ -3,12 +3,12 @@ namespace TeamToDo.App.Pages;
 using TeamToDo.App.Services;
 using TeamToDo.Core.Localization;
 
-/// <summary>List of the contacts with a chat: team members and the paired agent.</summary>
-public sealed class ChatsPage : PageBase
+/// <summary>List of the contacts: a contact opens the chat with it (team members and the paired agent).</summary>
+public sealed class ContactsPage : PageBase
 {
-    public ChatsPage()
+    public ContactsPage()
     {
-        Title = T.Get(L.Chat);
+        Title = T.Get(L.Contacts);
     }
 
     protected override View BuildContent()
@@ -19,7 +19,7 @@ public sealed class ChatsPage : PageBase
             .ThenBy(c => c.DisplayName ?? c.UserId, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
         if (contacts.Count == 0)
-            list.Children.Add(Ui.Label(T.Get(L.NoMessages), 14, false, Ui.Muted));
+            list.Children.Add(Ui.Label(T.Get(L.NoContacts), 14, false, Ui.Muted));
 
         foreach (var contact in contacts)
         {

@@ -37,6 +37,7 @@ public static class L
     public const string Teams = "Teams";
     public const string Inbox = "Inbox";
     public const string Notifications = "Notifications";
+    public const string Contacts = "Contacts";
     public const string Settings = "Settings";
     public const string Reputation = "Reputation";
     public const string Templates = "Templates";
@@ -208,6 +209,7 @@ public static class L
     public const string ContactCode = "ContactCode";
     public const string AddContact = "AddContact";
     public const string KnownContacts = "KnownContacts";
+    public const string NoContacts = "NoContacts";
     public const string ContactAdded = "ContactAdded";
     public const string InvalidContact = "InvalidContact";
     public const string ScanQr = "ScanQr";

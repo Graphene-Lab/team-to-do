@@ -10,6 +10,7 @@ public abstract class PageBase : ContentPage
     private bool _hooked;
     private int _modalDepth;
     private bool _rebuildPending;
+    private TopBar _topBar;
 
     protected PageBase(string title = null)
     {
@@ -24,6 +25,9 @@ public abstract class PageBase : ContentPage
                 Text = AppServices.Current.Texts.Get(L.Settings),
                 Command = new Command(async () => await Shell.Current.Navigation.PushAsync(new ProfilePage()))
             });
+            // Notifications: the bell with the unread badge in the top-left, same style as the gear.
+            _topBar = new TopBar(this);
+            Shell.SetTitleView(this, _topBar);
         }
     }
 
@@ -85,6 +89,8 @@ public abstract class PageBase : ContentPage
                 }
             };
         }
+
+        _topBar?.Refresh();
     }
 
     protected abstract View BuildContent();

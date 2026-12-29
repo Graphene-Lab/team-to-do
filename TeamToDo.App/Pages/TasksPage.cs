@@ -20,20 +20,10 @@ public sealed class TasksPage : PageBase
 
     protected override View BuildContent()
     {
-        var header = new Grid
-        {
-            ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto) }
-        };
-        header.Add(Ui.Label(T.Get(L.MyTasksHint), 13, false, Ui.Muted), 0, 0);
-
-        var unread = App.Service.UnreadNotifications();
-        var bell = Ui.Button(unread > 0 ? "🔔 " + unread : "🔔", () => Navigate(new AlertsPage()), false);
         var calendarButton = Ui.Button("📅", () => Navigate(new CalendarPage()), false);
         calendarButton.WidthRequest = 46;
-        var chatUnread = App.Service.UnreadDirectMessages();
-        var chatButton = Ui.Button(chatUnread > 0 ? "💬 " + chatUnread : "💬", () => Navigate(new ChatsPage()), false);
-        chatButton.WidthRequest = 46;
-        header.Add(Ui.Row(bell, calendarButton, chatButton), 1, 0);
+        var header = Ui.Row(calendarButton);
+        header.HorizontalOptions = LayoutOptions.End;
 
         var parts = new List<View>
         {
@@ -43,7 +33,8 @@ public sealed class TasksPage : PageBase
             {
                 _showFilters = !_showFilters;
                 Rebuild();
-            }, false)
+            }, false),
+            Ui.Label(T.Get(L.MyTasksHint), 13, false, Ui.Muted)
         };
 
         if (_showFilters)

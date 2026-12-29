@@ -31,11 +31,13 @@ The router address can be changed in **Settings → Your identity → Server**. 
 
 The five tabs are:
 
-- **My Tasks** — every task assigned to you, from every team. You can filter by team and state and search the title or description. The **+** button creates a task; the calendar icon opens the internal calendar. Each card shows the team colour, the state, the due date, the "X of Y completed" summary and due-soon or overdue badges.
+- **My Tasks** — every task assigned to you, from every team. Below "Tasks assigned to you, from every team" you can filter by team and state and search the title or description. The **New task** button creates a task; the calendar icon opens the internal calendar. Each card shows the team colour, the state, the due date, the "X of Y completed" summary and due-soon or overdue badges.
 - **Teams** — your teams. From here you create a team or join one with an invite code or link. Tapping a team opens its page with invite link, members, projects, lists, templates, reputation, broadcast and team rules.
 - **Inbox** — workflow-mode tasks waiting for your acceptance. For each one you can accept or reject with a reason.
-- **Notifications** — the in-app notification history, with **Mark all as read**.
-- **Settings** — identity, router connection, contacts and QR code, language, Boss/Employee mode, notifications and SMTP server, reputation visibility, maximum voice note duration, restore, log out and local data deletion.
+- **Contacts** — the list of your contacts (team members and the paired agent); tap a contact to open the chat with them. Unread messages are shown next to the name.
+- **Scan** — the camera reads contact QR codes and the PhoneMissionTool pairing code; on devices without a camera the tab is **Settings**.
+
+In the top bar the **bell** on the left opens the notification history and shows how many notifications are unread; the gear on the right opens **Settings** — identity, router connection, contacts and QR code, language, Boss/Employee mode, notifications and SMTP server, reputation visibility, maximum voice note duration, restore, log out and local data deletion.
 
 ## 4. Teams, roles and modes
 
@@ -131,13 +133,13 @@ Reputation is shown as a flower: **bloomed** for a positive reputation, **neutra
 
 ## 12. Notifications and email
 
-The **Notifications** tab holds the history of in-app notifications (new tasks, acceptances, rejections, completions, approvals, comments, mentions, new members, broadcast messages, reminders, overdue tasks). **Mark all as read** clears the unread counter.
+Tapping the **bell** on the left of the top bar opens the history of in-app notifications (new tasks, acceptances, rejections, completions, approvals, comments, mentions, new members, broadcast messages, reminders, overdue tasks); the red number on the bell is how many of them are unread. **Mark all as read** clears the counter.
 
 In **Settings** you configure the channels: in-app notifications, push notifications (recorded but not delivered by the operating system) and email notifications. Email requires your own SMTP server (host, port, user, password and sender address) and a delivery cadence from 10 minutes to 24 hours. The SMTP password is stored outside the state file.
 
 ## 13. Contacts and QR code
 
-In **Settings** the **My contact** section shows your contact code, also as a QR code, with buttons to copy or share it. Another person can add you as a contact with **Add contact**: on Android, iOS and macOS they can scan the QR code with the camera, on Windows they paste the code. Known contacts are listed in the same section. The contact code contains your ID and public key, not the passphrase.
+The **Contacts** tab lists your contacts: tapping one opens the chat with that person or with the paired agent. In **Settings** the **My contact** section shows your contact code, also as a QR code, with buttons to copy or share it. Another person can add you as a contact with **Add contact**: on Android, iOS and macOS they can scan the QR code with the camera, on Windows they paste the code. Known contacts are listed there as well. The contact code contains your ID and public key, not the passphrase.
 
 ## 14. Employee mode and PIN
 
