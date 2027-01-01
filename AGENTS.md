@@ -23,12 +23,14 @@ notes) lives in the agent's address book (PhoneMission/AIOrchestrator).
 
 ## Non-negotiables
 
-1. **The ecosystem documentation lives in four repositories and changes in all of them
+1. **The ecosystem documentation lives in six repositories and changes in all of them
    together**: PhoneMission `docs/ecosystem.md` + `docs/ecosystem-technical.md` (the cross-repo
    map), AIOrchestrator `docs-dev/CONTACTS_TASKS_EMAIL.md`, PhoneMissionTool `README.md`, this
-   repo's `docs/architecture.md` + `docs/user-guide.md`/`user-guide.it.md`. A change to the loop
-   (a finished call becoming a task, the caller/contact context, the Team To Do mirror or chat,
-   the task index, the journal, reference contacts) updates every one of them in the same change.
+   repo's `docs/architecture.md` + `docs/user-guide.md`/`user-guide.it.md`, OperatorPanelTool
+   `README.md` + `CHECKLIST_COMPLIANCE.md`, Operator-Panel `README.md` + `project.md`. A change to
+   the loop (a finished call becoming a task, the caller/contact context, the Team To Do mirror or
+   chat, the task index, the journal, reference contacts, a production job on a station) updates
+   every one of them in the same change.
 2. A task field added to an entity is additive with a default (older state files and older peers
    get the default); the whole entity travels in `TaskUpsert`, so no payload change is needed.
 3. Every user-visible string goes in `L` and in all six `Strings.*` files (`TeamToDo.SelfCheck`

@@ -121,7 +121,7 @@ The app is the task side of the loop **PhoneMission ↔ PhoneMissionTool ↔ AIO
 (a phone call can become a task for an AI agent, the agent works on it and reports back here): the
 cross-repo map is in the PhoneMission repository (`docs/ecosystem.md`, `docs/ecosystem-technical.md`);
 the agent side of this app is in [docs/architecture.md](docs/architecture.md) §13. A change to the loop
-updates the documentation in all four repositories in the same change (see [AGENTS.md](AGENTS.md)).
+updates the documentation in all six repositories in the same change (see [AGENTS.md](AGENTS.md)).
 
 ## Install
 
