@@ -13,6 +13,7 @@ public sealed class NewTaskPage : PageBase
     private string _listId;
     private string _title;
     private string _description;
+    private string _contactNames;
     private bool _hasDue = true;
     private DateTime _dueDate;
     private TimeSpan _dueTime = new(18, 0, 0);
@@ -110,6 +111,11 @@ public sealed class NewTaskPage : PageBase
         titleEntry.TextChanged += (_, e) => _title = e.NewTextValue;
         var descriptionEditor = Ui.Editor(T.Get(L.Description), _description);
         descriptionEditor.TextChanged += (_, e) => _description = e.NewTextValue;
+        // Reference contacts (full names): the agent's mirror copies them into the task contacts, so
+        // the task reaches the deterministic phone context of that person (see the core TaskItem).
+        var contactNamesEntry = Ui.Entry(T.Get(L.ContactNames), _contactNames);
+        contactNamesEntry.MaxLength = 400;
+        contactNamesEntry.TextChanged += (_, e) => _contactNames = e.NewTextValue;
 
         var hasDue = new Switch { IsToggled = _hasDue, OnColor = Ui.Primary };
         hasDue.Toggled += (_, e) => _hasDue = e.Value;
@@ -254,6 +260,7 @@ public sealed class NewTaskPage : PageBase
                 project == null ? Ui.Caption(string.Empty) : Ui.Caption(T.Get(L.Project) + ": " + project.Name),
                 Ui.Caption(T.Get(L.Title)), titleEntry,
                 Ui.Caption(T.Get(L.Description)), descriptionEditor,
+                Ui.Caption(T.Get(L.ContactNames)), contactNamesEntry,
                 Ui.Caption(T.Get(L.Priority)), priorityPicker),
             Ui.Card(
                 Ui.Label(T.Get(L.DueDate), 17, true),
@@ -321,10 +328,13 @@ public sealed class NewTaskPage : PageBase
             if (assignees.Count == 0 && team.Mode == TeamMode.Simple)
                 assignees.Add(App.Service.MeId);
 
+            var contactNames = (_contactNames ?? "")
+                .Split(new[] { ',', ';', '\n' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .ToList();
             App.Service.CreateTask(_teamId, _listId, _title, _description, due, (TaskPriority)_priority,
                 assignees, _drafts, _reminders, _startVisibility, null,
                 _startDate, estimate, (Recurrence)_recurrence, _interval,
-                _recurrence > 0 ? _repeatUntil : null);
+                _recurrence > 0 ? _repeatUntil : null, contactNames);
             Preferences.Default.Set("ttd_last_team", _teamId);
             Preferences.Default.Set("ttd_last_list", _listId);
             await Navigation.PopAsync();

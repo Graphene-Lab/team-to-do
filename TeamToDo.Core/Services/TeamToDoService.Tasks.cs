@@ -59,7 +59,7 @@ public sealed partial class TeamToDoService
         IEnumerable<string> assigneeIds = null, IEnumerable<SubtaskDraft> subtasks = null,
         IEnumerable<TimeSpan> reminders = null, DateTime? startVisibilityAt = null, bool? approvalRequired = null,
         DateTime? startAt = null, int? estimatedMinutes = null, Recurrence recurrence = Recurrence.None,
-        int recurrenceInterval = 1, DateTime? recurrenceUntil = null)
+        int recurrenceInterval = 1, DateTime? recurrenceUntil = null, IEnumerable<string> contactNames = null)
     {
         EnsureActiveMember(teamId);
         var team = FindTeam(teamId) ?? throw new DomainException(DomainError.NotFound);
@@ -74,6 +74,7 @@ public sealed partial class TeamToDoService
             ListId = listId,
             Title = title,
             Description = description,
+            ContactNames = (contactNames ?? Enumerable.Empty<string>()).ToList(),
             CreatedBy = MeId,
             DueAt = dueAt?.ToUniversalTime(),
             StartAt = startAt?.ToUniversalTime(),

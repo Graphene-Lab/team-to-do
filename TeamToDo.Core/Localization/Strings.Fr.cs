@@ -127,6 +127,7 @@ internal static class StringsFr
         [L.FilterStatus] = "État",
         [L.Search] = "Rechercher",
         [L.Description] = "Description",
+        [L.ContactNames] = "Contacts concernés (noms, séparés par des virgules)",
         [L.Created] = "Créée",
         [L.NotificationHistory] = "Historique des notifications",
         [L.MarkAllRead] = "Tout marquer comme lu",

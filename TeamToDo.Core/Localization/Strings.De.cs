@@ -127,6 +127,7 @@ internal static class StringsDe
         [L.FilterStatus] = "Status",
         [L.Search] = "Suchen",
         [L.Description] = "Beschreibung",
+        [L.ContactNames] = "Bezugskontakte (Namen, durch Kommas getrennt)",
         [L.Created] = "Erstellt",
         [L.NotificationHistory] = "Benachrichtigungsverlauf",
         [L.MarkAllRead] = "Alle als gelesen markieren",

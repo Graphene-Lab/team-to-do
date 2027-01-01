@@ -62,6 +62,8 @@ public sealed class TaskPage : PageBase
         info.Children.Add(Ui.Caption(T.Get(L.CompletedCount, summary.Completed, summary.Total)));
         if (!string.IsNullOrWhiteSpace(task.Description))
             info.Children.Add(Ui.Label(task.Description, 14));
+        if (task.ContactNames.Count > 0)
+            info.Children.Add(Ui.Caption(T.Get(L.ContactNames) + ": " + string.Join(", ", task.ContactNames)));
         foreach (var assignment in task.Assignments)
             info.Children.Add(Ui.Caption((assignment.DisplayName ?? assignment.UserId) + " · " + AssignmentMark(assignment)));
         if (task.ReworkCount >= 3)

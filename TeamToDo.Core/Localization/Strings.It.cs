@@ -127,6 +127,7 @@ internal static class StringsIt
         [L.FilterStatus] = "Stato",
         [L.Search] = "Cerca",
         [L.Description] = "Descrizione",
+        [L.ContactNames] = "Contatti di riferimento (nomi, separati da virgola)",
         [L.Created] = "Creato",
         [L.NotificationHistory] = "Storico notifiche",
         [L.MarkAllRead] = "Segna tutto come letto",

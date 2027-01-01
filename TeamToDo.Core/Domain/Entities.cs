@@ -117,6 +117,12 @@ public sealed class TaskItem
     public string ListId { get; set; }
     public string Title { get; set; }
     public string Description { get; set; }
+    /// <summary>Reference contacts (full names, e.g. "Mario Rossi") the task is about. The
+    /// PhoneMissionTool mirror copies them into the agent task's contacts: the agent's address
+    /// book turns them into caller ids, so the task reaches the deterministic phone context (and
+    /// the agent's chats) without anyone searching for it. Team To Do itself keeps its own address
+    /// book (privacy first): these are just names, no phone numbers or other contact data.</summary>
+    public List<string> ContactNames { get; set; } = new();
     public string CreatedBy { get; set; }
     public DateTime? DueAt { get; set; }
     public DateTime? StartAt { get; set; }

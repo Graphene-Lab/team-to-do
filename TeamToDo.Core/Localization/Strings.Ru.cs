@@ -127,6 +127,7 @@ internal static class StringsRu
         [L.FilterStatus] = "Состояние",
         [L.Search] = "Поиск",
         [L.Description] = "Описание",
+        [L.ContactNames] = "Контактные лица (имена через запятую)",
         [L.Created] = "Создано",
         [L.NotificationHistory] = "История уведомлений",
         [L.MarkAllRead] = "Отметить всё прочитанным",

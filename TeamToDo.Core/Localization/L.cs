@@ -140,6 +140,7 @@ public static class L
     public const string FilterStatus = "FilterStatus";
     public const string Search = "Search";
     public const string Description = "Description";
+    public const string ContactNames = "ContactNames";
     public const string Created = "Created";
 
     // Notifications

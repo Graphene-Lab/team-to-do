@@ -4,6 +4,8 @@ namespace TeamToDo.Core.Domain;
 public static class TaskRules
 {
     public const int TitleMaxLength = 200;
+    public const int ContactNameMaxLength = 80;
+    public const int MaxContactNames = 5;
 
     /// <summary>Validates the fields required to create a task (AC-01).</summary>
     public static void ValidateNewTask(TaskItem task, TeamMode mode, IReadOnlyCollection<string> assigneeIds)
@@ -14,6 +16,13 @@ public static class TaskRules
             throw new DomainException(DomainError.TitleRequired);
         if (task.Title.Length > TitleMaxLength)
             task.Title = task.Title[..TitleMaxLength];
+        task.ContactNames = (task.ContactNames ?? new List<string>())
+            .Select(n => (n ?? "").Trim())
+            .Where(n => n.Length > 0)
+            .Select(n => n.Length > ContactNameMaxLength ? n[..ContactNameMaxLength].TrimEnd() : n)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Take(MaxContactNames)
+            .ToList();
         ValidatePeriod(task.StartAt, task.DueAt);
         if (mode == TeamMode.Workflow && assigneeIds is { Count: > 0 })
         {

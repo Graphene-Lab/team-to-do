@@ -53,6 +53,15 @@ internal static partial class Cases
             agent.AcceptTask(task.TaskId);
             h.Wait(() => h.A.State.Tasks.First(x => x.TaskId == task.TaskId).Assignments.Any(a =>
                 a.UserId == "9" && a.State == AssignmentState.Accepted), "accettato");
+
+            // I contatti di riferimento arrivano con il task all'agent: sono quelli che il mirror
+            // copia nei contatti del task locale (contesto telefonico deterministico).
+            var withContacts = h.A.CreateTask(team.TeamId, list.ListId, "Pratica Rossi", dueAt: h.Clock.Now.AddDays(1),
+                assigneeIds: new[] { "9" }, contactNames: new[] { " Mario Rossi ", "mario rossi", "Anna Bianchi" });
+            h.Wait(() => agent.State.Tasks.Any(x => x.TaskId == withContacts.TaskId), "task con contatti all'agent");
+            var mirrored = agent.State.Tasks.First(x => x.TaskId == withContacts.TaskId);
+            Assert(mirrored.ContactNames.Count == 2 && mirrored.ContactNames[0] == "Mario Rossi" && mirrored.ContactNames[1] == "Anna Bianchi",
+                "contatti di riferimento normalizzati e portati all'agent");
         });
 
         yield return new("AG04", "Agente", "Uno snapshot arrivato prima del team crea comunque team, membri e task", () =>
