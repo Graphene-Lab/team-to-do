@@ -77,6 +77,7 @@ The **+** button in **My Tasks**, or the **+** inside a list, opens the **New ta
 
 - **Team** and destination **List** (the project is shown when the list belongs to one);
 - **Title** (required), **Description** and **Priority** (Low, Medium, High, Urgent);
+- **Reference contacts** (optional, names separated by commas): the people the task is about. The agent turns them into phone numbers from its address book, so a call from that person finds the task (see [The agent and the ecosystem](architecture.md#13-the-agent-and-the-ecosystem));
 - **Due date** with date and time; in Workflow mode it is mandatory when assigning the task;
 - optional **Start date**: the task spans a period and appears on every day of the calendar and in the `.ics` export;
 - **Estimated minutes** and **Recurrence** (Daily, Weekly or Monthly, with interval and "Repeat until" date); the recurrence creates the next occurrence when the current one is completed;

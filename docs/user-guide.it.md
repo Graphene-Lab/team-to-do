@@ -77,6 +77,7 @@ Dal pulsante **+** in **I Miei Task**, oppure dal **+** dentro una lista, si apr
 
 - **Team** e **Lista** di destinazione (se la lista appartiene a un progetto, il progetto viene indicato);
 - **Titolo** (obbligatorio), **Descrizione** e **Priorità** (Bassa, Media, Alta, Urgente);
+- **Contatti di riferimento** (facoltativo, nomi separati da virgole): le persone di cui il task tratta. L'agent li trasforma in numeri di telefono dalla sua rubrica, così una chiamata da quella persona trova il task (vedi [L'agent e l'ecosistema](architecture.md#13-the-agent-and-the-ecosystem));
 - **Scadenza** con data e ora; in modalità Workflow è obbligatoria quando si assegna il task;
 - **Data di inizio** facoltativa: il task occupa un periodo e compare in ogni giorno del calendario e nell'esportazione `.ics`;
 - **Minuti stimati** e **Ricorrenza** (Giornaliera, Settimanale o Mensile, con intervallo e data «Ripeti fino al»); la ricorrenza genera l'occorrenza successiva quando quella corrente viene completata;

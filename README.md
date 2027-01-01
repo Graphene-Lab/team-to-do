@@ -69,10 +69,18 @@ still outside the devices; leave it off and no notification leaves the app.
   QR scanner (contact cards and the PhoneMissionTool pairing code `ttd-pair://host:port/token`, for which
   the app posts its identity to the tool's local pairing listener); notifications are behind the bell in
   the top-left (with the unread badge) and settings behind the gear in the top-right.
+- **Chat with the agent**: the agent paired by PhoneMissionTool is a contact and a member of your teams;
+  a task assigned to it is mirrored to the AI agent and its progress comes back as comments. The boss can
+  chat with the agent about any task (the agent is given the list of open tasks and the last two closed
+  ones); another member only about the tasks that concern them.
 - Tasks with due date and time, **optional start date** (a multi-day period appears on every day of the
   calendar and in the `.ics` export), start visibility, priority, estimated minutes, multi-assignee state
   ("3 of 5 completed"), mandatory checklist, comments with mentions, attachments, voice notes, stopwatch,
   multiple reminders.
+- **Reference contacts** on a task (optional full names): the people the task is about. The agent that
+  mirrors the task turns them into phone numbers from its own address book, so a phone call from that
+  person reaches the task as context (the ecosystem is described in the PhoneMission repo:
+  `docs/ecosystem.md` and `docs/ecosystem-technical.md`).
 - **Recurring tasks**: daily, weekly or monthly with an interval and an end date; the next occurrence is
   created when the current one is completed.
 - **Internal calendar** with month and week views: my tasks or the whole team, tasks coloured by team, the
@@ -93,7 +101,7 @@ still outside the devices; leave it off and no notification leaves the app.
 ```
 TeamToDo.Core        domain, state machine, permissions, protocol, identity, localisation
 TeamToDo.App         .NET MAUI (Windows, Android, iOS, Mac Catalyst)
-TeamToDo.Scenarios   142 checks with three users
+TeamToDo.Scenarios   149 checks with three users
 TeamToDo.SelfCheck   32 checks of the specification
 ```
 
@@ -108,6 +116,12 @@ The developer documentation — how the code is layered, which libraries carry t
 and the encryption, the invariants of the service and the recipes for extending it — is in
 [docs/architecture.md](docs/architecture.md). The wire format is in [docs/protocol.md](docs/protocol.md)
 and the requirement mapping in [docs/implementation-matrix.md](docs/implementation-matrix.md).
+
+The app is the task side of the loop **PhoneMission ↔ PhoneMissionTool ↔ AIOrchestrator ↔ Team To Do**
+(a phone call can become a task for an AI agent, the agent works on it and reports back here): the
+cross-repo map is in the PhoneMission repository (`docs/ecosystem.md`, `docs/ecosystem-technical.md`);
+the agent side of this app is in [docs/architecture.md](docs/architecture.md) §13. A change to the loop
+updates the documentation in all four repositories in the same change (see [AGENTS.md](AGENTS.md)).
 
 ## Install
 
@@ -128,7 +142,7 @@ Settings → Your identity).
 ```powershell
 dotnet workload install maui-windows android
 dotnet build TeamToDo.Core/TeamToDo.Core.csproj
-dotnet run --project TeamToDo.Scenarios/TeamToDo.Scenarios.csproj   # 142 checks
+dotnet run --project TeamToDo.Scenarios/TeamToDo.Scenarios.csproj   # 149 checks
 dotnet run --project TeamToDo.SelfCheck/TeamToDo.SelfCheck.csproj   # 32 checks
 dotnet build TeamToDo.App/TeamToDo.App.csproj -f net11.0-windows10.0.19041.0
 dotnet build TeamToDo.App/TeamToDo.App.csproj -f net11.0-android

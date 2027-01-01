@@ -54,7 +54,7 @@ recipient answer even when the sender is not in the address book yet.
 | 20 | `ListUpsert` | `TaskList` | Create or update a list |
 | 21 | `ListArchive` | `TaskList` | Archive a list |
 | 22 | `ListReorder` | `ListReorderPayload` | Persist the drag and drop order |
-| 30 | `TaskUpsert` | `TaskItem` | Create or update a task |
+| 30 | `TaskUpsert` | `TaskItem` | Create or update a task (the payload is the whole task, so additive fields such as the optional `contactNames` — reference contacts — travel with it) |
 | 31 | `TaskAssign` | `TaskItem` | Assignment |
 | 32 | `TaskAccept` | `TaskActionPayload` | Assignee accepted |
 | 33 | `TaskReject` | `TaskActionPayload` | Assignee rejected |

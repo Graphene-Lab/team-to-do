@@ -21,7 +21,7 @@ The other documents complete it:
 TeamToDo.Core        net10.0                       domain, protocol, services, identity, localisation
 TeamToDo.App         net11.0-{android,ios,maccatalyst,windows}   .NET MAUI user interface
 TeamToDo.SelfCheck   net10.0                       executable checklist of the specification (32 checks)
-TeamToDo.Scenarios   net10.0                       multi-user scenarios with a simulated network (142 checks)
+TeamToDo.Scenarios   net10.0                       multi-user scenarios with a simulated network (149 checks)
 ```
 
 `TeamToDo.App` is built for Windows only on Windows hosts (`net11.0-windows10.0.19041.0` is appended by
@@ -351,7 +351,7 @@ removes it. The flow is in `docs/protocol.md` ("Contact card exchange").
 | Project | What it proves | How |
 |---|---|---|
 | `TeamToDo.SelfCheck` | One check per specification requirement (32): state machine, permission matrix, due date rules, checklist, Thank You, reminders, email cadence, escalation, isolation, templates, broadcast, invite link, localisation completeness, display name, end-to-end protocol | Direct calls to `TeamToDoService` with `MemoryStateStore`, `InMemoryTransport` and a fixed clock; exit code 1 on failure |
-| `TeamToDo.Scenarios` | Complete multi-user flows (142 checks): A, B and C connected to a shared in-memory router, with a `FakeClock` | `Harness` pumps the queues (`Pump`, `Wait`), can send a raw command (`SendRaw`, `SendEnvelope`) and adds devices (`AddTransport`) to simulate a restored or hostile peer |
+| `TeamToDo.Scenarios` | Complete multi-user flows (149 checks): A, B and C connected to a shared in-memory router, with a `FakeClock` | `Harness` pumps the queues (`Pump`, `Wait`), can send a raw command (`SendRaw`, `SendEnvelope`) and adds devices (`AddTransport`) to simulate a restored or hostile peer |
 
 `TeamToDo.Scenarios` also regenerates `docs/test-plan.md` and `docs/test-report.md` at every run, so the
 documentation of the tests cannot drift from the suite.
@@ -371,7 +371,7 @@ Test hooks (environment variables read by `AppServices` / `Diag`):
 dotnet workload install maui-windows android          # once per machine
 dotnet build TeamToDo.Core/TeamToDo.Core.csproj
 dotnet run --project TeamToDo.SelfCheck/TeamToDo.SelfCheck.csproj     # 32 checks
-dotnet run --project TeamToDo.Scenarios/TeamToDo.Scenarios.csproj     # 142 checks
+dotnet run --project TeamToDo.Scenarios/TeamToDo.Scenarios.csproj     # 149 checks
 dotnet build TeamToDo.App/TeamToDo.App.csproj -f net11.0-windows10.0.19041.0
 dotnet build TeamToDo.App/TeamToDo.App.csproj -f net11.0-android
 ```
@@ -382,7 +382,37 @@ with Start Menu and optional desktop shortcuts), publishes the Android APK (rele
 `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASS`, `ANDROID_STORE_PASS` exist,
 development key otherwise) and attaches all files to the GitHub release.
 
-## 13. How to change the code safely
+## 13. The agent and the ecosystem
+
+Team To Do is the task side of the loop **PhoneMission ↔ PhoneMissionTool ↔ AIOrchestrator ↔ Team
+To Do**: a phone call can become a task for an AI agent, the agent works on it and reports back
+here. The cross-repo map is in the sibling PhoneMission repo: `docs/ecosystem.md` (plain words,
+with a diagram) and `docs/ecosystem-technical.md` (files, endpoints, rules, limits); the plugin
+side is `PhoneMissionTool/README.md`, the agent side `AIOrchestrator/docs-dev/CONTACTS_TASKS_EMAIL.md`.
+
+- **The agent is a Team To Do member**: PhoneMissionTool owns a Team To Do identity and is paired
+  through the QR code (`ttd-pair://host:port/token`); the app adds it as a contact and an active
+  member of the owner's teams. Tasks assigned to it are mirrored into AIOrchestrator tasks
+  (`mission = ttd:<taskId>`), comments and chat messages are copied into the task, and the run
+  outcome goes back as a progress comment, completion and approval.
+- **Reference contacts** (`TaskItem.ContactNames`, up to 5 full names, set in the New task form
+  and shown on the task card): the people the task is about. PhoneMissionTool copies them into the
+  agent task's `contacts`; the agent's address book turns them into caller ids, so the task is
+  handed deterministically to the next phone call from that person (and to the agent's chats).
+  They are names only: Team To Do keeps its own address book and does not hold the rich contact
+  data of the agent.
+- **Chat with the agent**: a message from the paired boss is added to the open mirrored task (or
+  becomes a new task) and the agent answers in the chat. A message from another member is handled
+  only when that person's Team To Do id is on an agent contact card (`teamToDoId`, linked by
+  PhoneMissionTool from the team members whose display name matches a card), and it concerns only
+  that person's tasks; an unknown sender is ignored. The boss may ask about everything; a
+  non-qualified person could otherwise make the agent reveal company data.
+- **Documentation rule**: a change to this loop updates the documentation in **all four
+  repositories** in the same change (PhoneMission `docs/ecosystem.md` + `docs/ecosystem-technical.md`,
+  AIOrchestrator `docs-dev/CONTACTS_TASKS_EMAIL.md`, PhoneMissionTool `README.md`, team-to-do
+  `docs/architecture.md` + the user guides). See [AGENTS.md](../AGENTS.md).
+
+## 14. How to change the code safely
 
 **Add a protocol command**
 
@@ -419,7 +449,7 @@ localisation check fails if a dictionary misses the key.
 - replace the page content while a dialog is open;
 - implement cryptography: use `EncryptedMessaging` and `PinLock`.
 
-## 14. Known limits
+## 15. Known limits
 
 | Limit | Cause | Consequence |
 |---|---|---|
