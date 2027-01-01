@@ -80,7 +80,8 @@ still outside the devices; leave it off and no notification leaves the app.
 - **Reference contacts** on a task (optional full names): the people the task is about. The agent that
   mirrors the task turns them into phone numbers from its own address book, so a phone call from that
   person reaches the task as context (the ecosystem is described in the PhoneMission repo:
-  `docs/ecosystem.md` and `docs/ecosystem-technical.md`).
+  `docs/ecosystem.md` and `docs/ecosystem-technical.md`; the ecosystem as a basic AI-run MES is in
+  `docs/mes.md`).
 - **Recurring tasks**: daily, weekly or monthly with an interval and an end date; the next occurrence is
   created when the current one is completed.
 - **Internal calendar** with month and week views: my tasks or the whole team, tasks coloured by team, the
@@ -120,8 +121,10 @@ and the requirement mapping in [docs/implementation-matrix.md](docs/implementati
 The app is the task side of the loop **PhoneMission ↔ PhoneMissionTool ↔ AIOrchestrator ↔ Team To Do**
 (a phone call can become a task for an AI agent, the agent works on it and reports back here): the
 cross-repo map is in the PhoneMission repository (`docs/ecosystem.md`, `docs/ecosystem-technical.md`);
-the agent side of this app is in [docs/architecture.md](docs/architecture.md) §13. A change to the loop
-updates the documentation in all six repositories in the same change (see [AGENTS.md](AGENTS.md)).
+how the ecosystem works as a basic MES (Manufacturing Execution System) run by the AI is in
+`docs/mes.md`; the agent side of this app is in [docs/architecture.md](docs/architecture.md) §13. A
+change to the loop updates the documentation in all six repositories in the same change (see
+[AGENTS.md](AGENTS.md)).
 
 ## Install
 

@@ -17,7 +17,7 @@ notes) lives in the agent's address book (PhoneMission/AIOrchestrator).
 | anything | [docs/architecture.md](docs/architecture.md) — layers, invariants, how to change the code safely |
 | a protocol command or payload | [docs/protocol.md](docs/protocol.md) and `TeamToDo.Core/Protocol/` |
 | a task field or rule | `TeamToDo.Core/Domain/Entities.cs`, `Domain/Rules.cs`, `Domain/TaskStateMachine.cs` |
-| the agent side of the app (mirror, chat, reference contacts) | [docs/architecture.md](docs/architecture.md) §13 and the cross-repo map in the sibling PhoneMission repo: `docs/ecosystem.md` (plain words) and `docs/ecosystem-technical.md` (technical) |
+| the agent side of the app (mirror, chat, reference contacts) | [docs/architecture.md](docs/architecture.md) §13 and the cross-repo map in the sibling PhoneMission repo: `docs/ecosystem.md` (plain words), `docs/ecosystem-technical.md` (technical) and `docs/mes.md` (the ecosystem as a basic AI-run MES) |
 | the user-facing behaviour | [docs/user-guide.md](docs/user-guide.md) and [docs/user-guide.it.md](docs/user-guide.it.md) |
 | a release | `.github/workflows/release.yml`; a `v*` tag publishes Windows, Android APK/AAB and the NuGet package |
 
@@ -25,7 +25,8 @@ notes) lives in the agent's address book (PhoneMission/AIOrchestrator).
 
 1. **The ecosystem documentation lives in six repositories and changes in all of them
    together**: PhoneMission `docs/ecosystem.md` + `docs/ecosystem-technical.md` (the cross-repo
-   map), AIOrchestrator `docs-dev/CONTACTS_TASKS_EMAIL.md`, PhoneMissionTool `README.md`, this
+   map) + `docs/mes.md` (the ecosystem as a basic AI-run MES), AIOrchestrator
+   `docs-dev/CONTACTS_TASKS_EMAIL.md`, PhoneMissionTool `README.md`, this
    repo's `docs/architecture.md` + `docs/user-guide.md`/`user-guide.it.md`, OperatorPanelTool
    `README.md` + `CHECKLIST_COMPLIANCE.md`, Operator-Panel `README.md` + `project.md`. A change to
    the loop (a finished call becoming a task, the caller/contact context, the Team To Do mirror or

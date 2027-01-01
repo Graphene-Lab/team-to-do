@@ -387,8 +387,10 @@ development key otherwise) and attaches all files to the GitHub release.
 Team To Do is the task side of the loop **PhoneMission ↔ PhoneMissionTool ↔ AIOrchestrator ↔ Team
 To Do**: a phone call can become a task for an AI agent, the agent works on it and reports back
 here. The cross-repo map is in the sibling PhoneMission repo: `docs/ecosystem.md` (plain words,
-with a diagram) and `docs/ecosystem-technical.md` (files, endpoints, rules, limits); the plugin
-side is `PhoneMissionTool/README.md`, the agent side `AIOrchestrator/docs-dev/CONTACTS_TASKS_EMAIL.md`.
+with a diagram) and `docs/ecosystem-technical.md` (files, endpoints, rules, limits); how the
+ecosystem works as a basic MES (Manufacturing Execution System) run by the AI is in `docs/mes.md`;
+the plugin side is `PhoneMissionTool/README.md`, the agent side
+`AIOrchestrator/docs-dev/CONTACTS_TASKS_EMAIL.md`.
 
 - **The agent is a Team To Do member**: PhoneMissionTool owns a Team To Do identity and is paired
   through the QR code (`ttd-pair://host:port/token`); the app adds it as a contact and an active
@@ -408,9 +410,9 @@ side is `PhoneMissionTool/README.md`, the agent side `AIOrchestrator/docs-dev/CO
   that person's tasks; an unknown sender is ignored. The boss may ask about everything; a
   non-qualified person could otherwise make the agent reveal company data.
 - **Documentation rule**: a change to this loop updates the documentation in **all four
-  repositories** in the same change (PhoneMission `docs/ecosystem.md` + `docs/ecosystem-technical.md`,
-  AIOrchestrator `docs-dev/CONTACTS_TASKS_EMAIL.md`, PhoneMissionTool `README.md`, team-to-do
-  `docs/architecture.md` + the user guides). See [AGENTS.md](../AGENTS.md).
+  repositories** in the same change (PhoneMission `docs/ecosystem.md` + `docs/ecosystem-technical.md`
+  + `docs/mes.md`, AIOrchestrator `docs-dev/CONTACTS_TASKS_EMAIL.md`, PhoneMissionTool `README.md`,
+  team-to-do `docs/architecture.md` + the user guides). See [AGENTS.md](../AGENTS.md).
 
 ## 14. How to change the code safely
 
